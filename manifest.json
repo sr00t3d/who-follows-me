@@ -1,0 +1,28 @@
+{
+   "action": {
+      "default_title": "Who Follows Me?"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "description": "Track who doesn't follow you back on Instagram with smart filters, safe-mode controls, and session reports.",
+   "host_permissions": [
+      "https://www.instagram.com/*",
+      "https://i.instagram.com/*"
+   ],
+   "icons": {
+      "128": "icon128.png",
+      "16": "icon16.png",
+      "48": "icon48.png"
+   },
+   "manifest_version": 3,
+   "name": "Who Follows Me?",
+   "permissions": [
+      "alarms",
+      "notifications",
+      "scripting",
+      "storage"
+   ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "2.0.2"
+}

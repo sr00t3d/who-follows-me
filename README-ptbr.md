@@ -1,62 +1,80 @@
 # Who Follows Me?
 
-Readme: [EN](README.md)
+English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com.br/projetos/br/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
 
-![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![Javascript](https://img.shields.io/badge/language-Javascript-green.svg)
+![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.2-blue.svg)
 
-<img width="700" src="who-follows-me-cover.webp" />
+<img width="700" src="who-follows-me-cover.webp" alt="Capa Who Follows Me" />
 
-**Who Follows Me?** é uma extensão para navegador (Manifest V3) projetada para ajudar você a gerenciar suas conexões no Instagram de forma inteligente, visual e, acima de tudo, segura.
+**Who Follows Me?** é uma extensão de código aberto para navegadores baseados em Chromium (Manifest V3) que identifica quem não segue você de volta no Instagram. Tudo roda localmente na sessão ativa do navegador, sem servidor externo, sem pedir senha e sem telemetria de terceiros.
 
-Diferente de outros apps que podem comprometer sua conta, esta ferramenta roda localmente no seu navegador, respeitando os limites da plataforma e mantendo seus dados privados.
+Boa parte das ferramentas desse tipo pede login e senha da conta ou dispara rajadas de requisições até gerar bloqueio temporário. Aqui a leitura respeita intervalos com variação aleatória, salva snapshots em `chrome.storage.local` isolados por ID de conta e aplica travas de segurança antes que um lote de remoções passe do limite.
 
-## Principais Funcionalidades
+## O que mudou na versão 2.0.2
 
-- **Varredura Automática:** Identifica quem não te segue de volta, quem são seus seguidores mútuos, contas verificadas e perfis privados.
-- **Filtros Avançados:** Organize sua lista com apenas um clique para focar em quem realmente importa.
-- **Unfollow Seguro:** Sistema de *Safe-Mode* com ritmo adaptativo, cooldown automático e simulação para evitar bloqueios do Instagram.
-- **Exportação de Dados:** Salve seus relatórios em formatos CSV ou JSON para análise externa.
-- **Interface Moderna:** Layout compacto, suporte a microinterações, tooltips informativas e feedback visual de risco.
-- **Multi-idioma:** Suporte nativo para Português (PT) e Inglês (EN) baseado nas configurações do seu navegador.
+O Instagram alterou o roteamento web e a validação anti-CSRF nas ações de amizade: a rota antiga `/api/v1/web/friendships/<id>/unfollow/` passou a responder `404` e o header legado `X-ASBD-ID: 129477` fazia o servidor devolver HTML em vez de JSON. A versão 2.0.2 corrige o fluxo de remoção e reduz chamadas desnecessárias:
 
-## Segurança em Primeiro Lugar
+- Atualização do `X-ASBD-ID` para `359341` nas consultas REST e no worker de segundo plano.
+- Ponte de execução no `MAIN` world da aba (`chrome.scripting.executeScript`) em `background.js`, enviando `Origin` e `Sec-Fetch-Site` nativos da página junto com `fb_dtsg`, `jazoest`, `lsd`, `X-Web-Session-ID` e `X-IG-WWW-Claim` em `/api/v1/friendships/destroy/<id>/`, com fallback autenticado em GraphQL (`usePolarisUnfollowMutation`).
+- Confirmação real da remoção via `friendship_status.following === false` e atualização imediata dos contadores na tela sem exigir nova varredura.
+- Fim das chamadas automáticas para `web_profile_info` durante rolagem e hover, zerando erros `404` no console e aliviando o limite de requisições da sessão.
+- Intervalo aleatório (`350-700ms`) entre lotes do `show_many`, aumento do teto de páginas de 100 para 1.000 em contas maiores e menos re-renderizações intermediárias durante a leitura.
+- Parada imediata do lote ao detectar `429`, `feedback_required` ou `challenge_required`, além de pausas automáticas de 12 a 20 segundos a cada 12 remoções.
+- Novo atalho **Lote seguro (15)** nas Ações Rápidas e seleção de intervalo com `Shift + Clique` na lista.
 
-O Instagram possui políticas rígidas contra automações agressivas. O **Who Follows Me?** foi construído com camadas de proteção:
-- **Modo Simulação:** Teste as ações antes de executá-las de verdade.
-- **Proteção de Notas:** Perfis que você marcou com notas ou considerou importantes são protegidos contra unfollow acidental.
-- **Fila de Falhas:** Se algo der errado, a extensão gerencia as tentativas automaticamente sem disparar alertas nativos chatos.
+Na versão 2.0.1, a coleta já havia migrado do antigo `query_hash` GraphQL (que passou a retornar listas vazias) para `/api/v1/friendships/<id>/following/` e `/api/v1/friendships/show_many/` com fallback automático paginando `/followers/`.
 
-## Como instalar (Usuário)
+## Funcionalidades
 
-Acesse em https://chromewebstore.google.com/detail/ecfokafaabljgocaeheiejiffmdhbgll
+- Varreduras agendadas em segundo plano via `chrome.alarms` (por intervalo de horas, horário fixo diário ou dias da semana), com notificações nativas e contador no ícone da extensão quando alguém deixa de seguir você.
+- Histórico de seguidores perdidos (*Lost Followers*) comparando snapshots consecutivos com horário relativo no card.
+- Painel de métricas com taxa de reciprocidade, proporção de mútuos, contas privadas, verificadas e perfis sem foto.
+- Lista de proteção (*whitelist*) e notas por perfil salvas localmente, com proteção em lote e backup/restauração em JSON.
+- Filtros por não-seguidores, mútuos, perdidos, protegidos, com nota, verificados, privados, avatar padrão e faixa de seguidores.
+- Modo seguro, modo simulação (*dry run*), ajuste fino de atrasos e fila para reprocessar falhas.
+- Exportação de relatórios em CSV e JSON.
+- Tema claro e tema escuro inspirado na paleta do Discord, com interface em Português, Inglês e Espanhol.
 
-## Como instalar (Desenvolvedor)
+## Instalação
 
-Como esta versão está em desenvolvimento, você pode instalá-la manualmente:
+### Chrome Web Store
 
-1. Faça o download ou clone este repositório.
-2. Abra o seu navegador (Chrome, Edge, Brave ou Opera).
-3. Vá para a página de Extensões (`chrome://extensions/`).
-4. Ative o **"Modo do desenvolvedor"** no canto superior direito.
-5. Clique em **"Carregar sem compactação"** e selecione a pasta onde os arquivos do projeto estão localizados.
+Instale direto pela loja oficial do Chrome:
+https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
+
+### Instalação manual (modo desenvolvedor)
+
+1. Clone este repositório:
+   ```bash
+   git clone https://github.com/sr00t3d/who-follows-me.git
+   ```
+2. Abra `chrome://extensions/` no Chrome, Brave, Edge ou Opera.
+3. Ative a chave **Modo do desenvolvedor** no canto superior direito.
+4. Clique em **Carregar sem compactação** e escolha a pasta `who-follows-me`.
+
+Para validar a sintaxe e gerar o pacote `.zip` localmente:
+
+```bash
+npm run check
+npm run build:zip
+```
 
 ## Como usar
 
-1. Acesse o [Instagram](https://www.instagram.com) e faça login na sua conta.
-2. Clique no ícone da extensão na sua barra de ferramentas.
-3. A extensão abrirá uma interface integrada (modal) diretamente na página.
-4. Aguarde o carregamento da lista e use os filtros para analisar seus seguidores.
+1. Entre na sua conta em [instagram.com](https://www.instagram.com).
+2. Clique no ícone do **Who Follows Me?** na barra do navegador (se você estiver em outra aba, ele abre o Instagram primeiro).
+3. Aguarde as duas etapas da leitura (coleta de quem você segue e checagem de reciprocidade) e use os filtros ou exporte os dados.
+4. Antes de remover em lote, proteja os perfis que deseja manter ou teste a seleção com o **Modo simulação** marcado.
 
-## Tecnologias Utilizadas
+## Stack técnica
 
-- **JavaScript (ES6+)**
-- **Chrome Extension API (Manifest V3)**
-- **CSS3** (Layouts dinâmicos e Blur de backdrop)
-- **SweetAlert2** (Para feedbacks visuais elegantes)
+- JavaScript puro (ES2022+)
+- Chrome Extension Manifest V3 (`scripting`, `storage`, `alarms`, `notifications`)
+- CSS3 com variáveis de tema e lista virtualizada
 
 ## Licença
 
-Este projeto está licenciado sob a **GNU General Public License v3.0**. Consulte o arquivo [LICENÇA](LICENÇA) para obter mais detalhes.
+Distribuído sob a licença [Apache License 2.0](LICENSE).
 
 ---
-*Aviso: Este projeto não é afiliado, associado, autorizado, endossado por, ou de qualquer forma oficialmente conectado ao Instagram, Facebook ou Meta Platforms, Inc.*
+*Aviso: Projeto independente, sem vínculo, autorização ou endosso do Instagram ou da Meta Platforms, Inc.*

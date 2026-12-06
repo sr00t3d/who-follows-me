@@ -1,63 +1,80 @@
 # Who Follows Me?
 
-Leia-me: [BR](README-ptbr.md)
+Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocastelo.com.br/projetos/en/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
 
-![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![Javascript](https://img.shields.io/badge/language-javascript-green.svg)
+![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.2-blue.svg)
 
-<img width="700" src="who-follows-me-cover.webp" />
+<img width="700" src="who-follows-me-cover.webp" alt="Who Follows Me cover" />
 
-**Who Follows Me?** is a browser extension (Manifest V3) designed to help you manage your Instagram connections in a smart, visual, and above all, secure way.
+**Who Follows Me?** is an open-source Chrome extension (Manifest V3) that checks who does not follow you back on Instagram. Everything runs locally inside your active browser session: no external backend, no password prompt, and no third-party telemetry.
 
-Unlike other apps that may compromise your account, this tool runs locally in your browser, respecting the platform’s limits and keeping your data private.
+Most third-party unfollower tools ask for your Instagram credentials or fire bursts of requests until your account gets flagged. This extension reads your following list at human-like intervals, stores snapshots in `chrome.storage.local` scoped to your user ID, and enforces cooldowns before any unfollow batch can trigger a block.
 
-## Key Features
+## What changed in v2.0.2
 
-- **Automatic Scan:** Identifies who doesn’t follow you back, who your mutual followers are, verified accounts, and private profiles.
-- **Advanced Filters:** Organize your list with just one click to focus on who really matters.
-- **Safe Unfollow:** *Safe-Mode* system with adaptive pacing, automatic cooldown, and simulation to avoid Instagram blocks.
-- **Data Export:** Save your reports in CSV or JSON formats for external analysis.
-- **Modern Interface:** Compact layout, support for microinteractions, informative tooltips, and visual risk feedback.
-- **Multi-language:** Native support for Portuguese (PT) and English (EN) based on your browser settings.
+Instagram changed its web routing and anti-CSRF verification, causing legacy `/api/v1/web/friendships/<id>/unfollow/` calls to return `404` and older `X-ASBD-ID` headers (`129477`) to receive an HTML shell instead of JSON. Version 2.0.2 fixes the unfollow pipeline and tightens rate-limit safety:
 
-## Security First
+- Updated `X-ASBD-ID` to `359341` across REST and background endpoints.
+- Added a `MAIN` world execution bridge (`chrome.scripting.executeScript`) in `background.js` so unfollow `POST` requests carry first-party `Origin`/`Sec-Fetch-Site` headers along with session tokens (`fb_dtsg`, `jazoest`, `lsd`, `X-Web-Session-ID`, and `X-IG-WWW-Claim`), with an authenticated Relay GraphQL fallback (`usePolarisUnfollowMutation`).
+- Verified unfollow completion against `friendship_status.following === false` and decremented local counters right away without forcing a rescan.
+- Removed automatic `web_profile_info` requests on scroll and hover, eliminating console `404` noise and unnecessary rate-limit pressure.
+- Added jittered delays (`350-700ms`) between `show_many` batches, raised the page safety cap from 100 to 1,000 pages for large accounts, and reduced intermediate DOM re-renders during scans.
+- Added automatic batch abort on `429`, `feedback_required`, or `challenge_required`, plus automatic 12-20s breathing pauses every 12 unfollows on larger batches.
+- Added a `Safe Batch (15)` quick action and `Shift + Click` range selection on the profile list.
 
-Instagram has strict policies against aggressive automation. **Who Follows Me?** was built with protective layers:
-- **Simulation Mode:** Test actions before executing them for real.
-- **Notes Protection:** Profiles you marked with notes or considered important are protected against accidental unfollow.
-- **Failure Queue:** If something goes wrong, the extension automatically manages retries without triggering annoying native alerts.
+Earlier in v2.0.1, list scanning moved off the retired GraphQL `query_hash` endpoint (which had started returning empty `edges` arrays) to `/api/v1/friendships/<id>/following/` and `/api/v1/friendships/show_many/` with automatic `/followers/` pagination fallback.
 
-## How to install (User)
+## Features
 
-Go to: https://chromewebstore.google.com/detail/ecfokafaabljgocaeheiejiffmdhbgll
+- Scheduled background scans via `chrome.alarms` (hourly intervals, fixed daily time, or selected weekdays) with desktop notifications and an icon badge counter when someone unfollows you.
+- Lost followers tracker that diffs consecutive snapshots and records when each account unfollowed you.
+- Reciprocity and composition panel showing mutual ratio, private accounts, verified profiles, and accounts without a profile picture.
+- Whitelist and profile notes stored locally, with bulk protect/unprotect actions and JSON backup import/export.
+- Filters for non-followers, mutuals, lost followers, protected accounts, notes, verified, private, default avatar, and audience size tiers.
+- Safe mode, simulation mode (dry run), custom delay ranges, and failure queue retry.
+- CSV and JSON report export.
+- Light theme and Discord-inspired dark theme, plus Portuguese, English, and Spanish UI options.
 
-## How to install (Developer)
+## Installation
 
-Since this version is under development, you can install it manually:
+### Chrome Web Store
 
-1. Download or clone this repository.
-2. Open your browser (Chrome, Edge, Brave, or Opera).
-3. Go to the Extensions page (`chrome://extensions/`).
-4. Enable **"Developer mode"** in the top right corner.
-5. Click **"Load unpacked"** and select the folder where the project files are located.
+Install directly from the official listing:
+https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
 
+### Manual install (developer mode)
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/sr00t3d/who-follows-me.git
+   ```
+2. Open `chrome://extensions/` in Chrome, Brave, Edge, or Opera.
+3. Turn on **Developer mode** in the top right corner.
+4. Click **Load unpacked** and select the `who-follows-me` folder.
+
+To syntax-check and build the release archive locally:
+
+```bash
+npm run check
+npm run build:zip
+```
 
 ## How to use
 
-1. Go to [Instagram](https://www.instagram.com) and log into your account.
-2. Click the extension icon in your toolbar.
-3. The extension will open an integrated interface (modal) directly on the page.
-4. Wait for the list to load and use the filters to analyze your followers.
+1. Sign in to [instagram.com](https://www.instagram.com).
+2. Click the **Who Follows Me?** icon in the browser toolbar (if you are on another tab, it opens Instagram first).
+3. Wait for the two-step scan (reading following list, then checking reciprocity) and filter or export the results.
+4. Before unfollowing in bulk, protect accounts you want to keep or test the selection with **Simulation mode** enabled.
 
-## Technologies Used
+## Tech stack
 
-- **JavaScript (ES6+)**
-- **Chrome Extension API (Manifest V3)**
-- **CSS3** (Dynamic layouts and backdrop blur)
-- **SweetAlert2** (For elegant visual feedback)
+- Vanilla JavaScript (ES2022+)
+- Chrome Extension Manifest V3 (`scripting`, `storage`, `alarms`, `notifications`)
+- CSS3 custom properties and virtualized list rendering
 
 ## License
 
-This project is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for more details.
+Licensed under the [Apache License 2.0](LICENSE).
 
 ---
-*Disclaimer: This project is not affiliated with, associated with, authorized, endorsed by, or in any way officially connected to Instagram, Facebook, or Meta Platforms, Inc.*
+*Disclaimer: This project is independent and is not affiliated with, authorized, or endorsed by Instagram or Meta Platforms, Inc.*

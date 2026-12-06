@@ -1,0 +1,18 @@
+{
+  "name": "who-follows-me",
+  "version": "2.0.2",
+  "description": "Track who doesn't follow you back on Instagram with smart filters, background auto-scan, safe-mode controls, and session reports.",
+  "main": "background.js",
+  "scripts": {
+    "check": "node --check background.js && node --check contentScript.js",
+    "build:zip": "node build-zip.js"
+  },
+  "keywords": [
+    "instagram",
+    "unfollowers",
+    "chrome-extension",
+    "followers-tracker"
+  ],
+  "author": "perciocastelo",
+  "license": "Apache-2.0"
+}
