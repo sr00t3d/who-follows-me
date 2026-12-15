@@ -10,6 +10,10 @@ Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocast
 
 Most third-party unfollower tools ask for your Instagram credentials or fire bursts of requests until your account gets flagged. This extension reads your following list at human-like intervals, stores snapshots in `chrome.storage.local` scoped to your user ID, and enforces cooldowns before any unfollow batch can trigger a block.
 
+## Quick start
+
+**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — or manually: `git clone https://github.com/sr00t3d/who-follows-me.git`, open `chrome://extensions/`, enable Developer mode and **Load unpacked** on the cloned folder. Then sign in at instagram.com and click the extension icon. Full details in [Installation](#installation) below.
+
 ## What changed in v2.0.2
 
 Instagram changed its web routing and anti-CSRF verification, causing legacy `/api/v1/web/friendships/<id>/unfollow/` calls to return `404` and older `X-ASBD-ID` headers (`129477`) to receive an HTML shell instead of JSON. Version 2.0.2 fixes the unfollow pipeline and tightens rate-limit safety:
