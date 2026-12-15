@@ -10,6 +10,11 @@ English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com
 
 Boa parte das ferramentas desse tipo pede login e senha da conta ou dispara rajadas de requisições até gerar bloqueio temporário. Aqui a leitura respeita intervalos com variação aleatória, salva snapshots em `chrome.storage.local` isolados por ID de conta e aplica travas de segurança antes que um lote de remoções passe do limite.
 
+
+## Início rápido
+
+**Instalar:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — ou manualmente: `git clone https://github.com/sr00t3d/who-follows-me.git`, abra `chrome://extensions/`, ative o Modo do desenvolvedor e clique em **Carregar sem compactação** na pasta clonada. Depois entre no instagram.com e clique no ícone da extensão. Detalhes completos em [Instalação](#instalação) abaixo.
+
 ## O que mudou na versão 2.0.2
 
 O Instagram alterou o roteamento web e a validação anti-CSRF nas ações de amizade: a rota antiga `/api/v1/web/friendships/<id>/unfollow/` passou a responder `404` e o header legado `X-ASBD-ID: 129477` fazia o servidor devolver HTML em vez de JSON. A versão 2.0.2 corrige o fluxo de remoção e reduz chamadas desnecessárias:
