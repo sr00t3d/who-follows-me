@@ -23,7 +23,9 @@ const filesToInclude = [
   "icon128.png",
   "LICENSE",
   "README.md",
-  "README-ptbr.md"
+  "README-ptbr.md",
+  "_locales/en/messages.json",
+  "_locales/pt_BR/messages.json"
 ];
 
 console.log(`📦 Empacotando Who Follows Me? v${version}...`);

@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Who Follows Me? for Instagram - Unfollowers Tracker",
+    "description": "Extension name shown in the Chrome Web Store"
+  },
+  "appDesc": {
+    "message": "See who doesn't follow you back on Instagram, track lost followers and clean your list safely. 100% local, no password needed.",
+    "description": "Short description shown in the Chrome Web Store"
+  }
+}

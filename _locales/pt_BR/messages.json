@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Who Follows Me? para Instagram - Quem Não Segue de Volta",
+    "description": "Nome da extensão na Chrome Web Store"
+  },
+  "appDesc": {
+    "message": "Veja quem não segue você de volta no Instagram, acompanhe seguidores perdidos e limpe sua lista com segurança. 100% local.",
+    "description": "Descrição curta na Chrome Web Store"
+  }
+}

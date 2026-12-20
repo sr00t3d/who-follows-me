@@ -5,7 +5,7 @@
    "background": {
       "service_worker": "background.js"
    },
-   "description": "Track who doesn't follow you back on Instagram with smart filters, safe-mode controls, and session reports.",
+   "description": "__MSG_appDesc__",
    "host_permissions": [
       "https://www.instagram.com/*",
       "https://i.instagram.com/*"
@@ -16,7 +16,7 @@
       "48": "icon48.png"
    },
    "manifest_version": 3,
-   "name": "Who Follows Me?",
+   "name": "__MSG_appName__",
    "permissions": [
       "alarms",
       "notifications",
@@ -24,5 +24,7 @@
       "storage"
    ],
    "update_url": "https://clients2.google.com/service/update2/crx",
-   "version": "2.0.2"
+   "version": "2.0.3",
+   "default_locale": "en",
+   "homepage_url": "https://perciocastelo.com.br/projetos/who-follows-me.html"
 }

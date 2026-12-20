@@ -1,7 +1,7 @@
 {
   "name": "who-follows-me",
-  "version": "2.0.2",
-  "description": "Track who doesn't follow you back on Instagram with smart filters, background auto-scan, safe-mode controls, and session reports.",
+  "version": "2.0.3",
+  "description": "See who doesn't follow you back on Instagram, track lost followers and clean your list safely. 100% local, no password needed.",
   "main": "background.js",
   "scripts": {
     "check": "node --check background.js && node --check contentScript.js",
