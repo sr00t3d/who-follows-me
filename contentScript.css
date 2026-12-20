@@ -2079,3 +2079,23 @@
 #wfm-overlay.wfm-theme-dark .wfm-rating-text span {
   color: #aebdd2;
 }
+
+#wfm-overlay .wfm-btn:focus-visible,
+#wfm-overlay .wfm-close:focus-visible,
+#wfm-overlay .wfm-theme-btn:focus-visible,
+#wfm-overlay .wfm-input:focus-visible,
+#wfm-overlay .wfm-select:focus-visible,
+#wfm-overlay a:focus-visible,
+#wfm-overlay summary:focus-visible {
+  outline: 3px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wfm-overlay *,
+  #wfm-overlay *::before,
+  #wfm-overlay *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

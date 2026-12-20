@@ -164,6 +164,7 @@
     pageCount: 0,
     totalFollowing: 0,
     dataSource: "live",
+    resumeData: null,
     stats: {
       totalNonFollowers: 0,
       visible: 0,
@@ -483,6 +484,20 @@
 
     state.notes = sanitizeNotesMap(parsed.notes);
     state.history = sanitizeHistoryItems(parsed.history);
+
+    if (
+      parsed.resumeData &&
+      Array.isArray(parsed.resumeData.users) &&
+      parsed.resumeData.users.length &&
+      Date.now() - Number(parsed.resumeData.savedAt || 0) < 24 * 60 * 60 * 1000
+    ) {
+      state.resumeData = {
+        users: parsed.resumeData.users.slice(0, 20000),
+        maxId: String(parsed.resumeData.maxId || ""),
+        pageCount: Number(parsed.resumeData.pageCount || 0),
+        savedAt: Number(parsed.resumeData.savedAt || 0),
+      };
+    }
   }
 
   async function loadPersistedState() {
@@ -518,6 +533,7 @@
       followersSnapshot: state.followersSnapshot.slice(0, 10000),
       notes: state.notes,
       history: state.history.slice(-HISTORY_LIMIT),
+      resumeData: state.resumeData,
     };
 
     const scopedKey = getScopedStorageKey();
@@ -562,7 +578,7 @@
     const curLang = getCurrentLang();
     return `
       <div class="wfm-modal">
-        <div class="wfm-panel">
+        <div class="wfm-panel" role="dialog" aria-modal="true" aria-label="Who Follows Me?">
           <header class="wfm-header">
             <div>
               <h1 class="wfm-title">${t("Who Follows Me?", "Who Follows Me?", "¿Quién me sigue?")}</h1>
@@ -590,7 +606,7 @@
                 <option value="es"${curLang === "es" ? " selected" : ""}>🇪🇸 Español</option>
               </select>
               <button class="wfm-theme-btn" data-action="toggle-theme" type="button" title="${isDarkModeActive() ? t("Alternar para modo claro", "Switch to light mode", "Cambiar a modo claro") : t("Alternar para modo escuro", "Switch to dark mode", "Cambiar a modo oscuro")}">${isDarkModeActive() ? "☀️" : "🌙"}</button>
-              <button class="wfm-close" type="button" title="${t("Fechar", "Close", "Cerrar")}">x</button>
+              <button class="wfm-close" type="button" aria-label="${t("Fechar painel", "Close panel", "Cerrar panel")}" title="${t("Fechar", "Close", "Cerrar")}">x</button>
             </div>
           </header>
 
@@ -598,7 +614,7 @@
             <div class="wfm-toolbar-row wfm-toolbar-top wfm-wrap">
               <button class="wfm-btn" data-action="stop" type="button" title="${t("Interrompe o carregamento em andamento", "Stops current loading", "Detiene la carga en curso")}" disabled>${t("Parar", "Stop", "Detener")}</button>
               <button class="wfm-btn wfm-btn-primary" data-action="refresh" type="button" title="${t("Limpa e busca novamente a lista", "Clears and reloads the list", "Limpia y recarga la lista")}">${t("Recarregar", "Reload", "Recargar")}</button>
-              <input class="wfm-input wfm-input-search" data-filter="search" type="text" placeholder="${t("Buscar...", "Search...", "Buscar...")}" title="${t("Filtra por @usuário, nome ou nota", "Filter by @user, name or note", "Filtrar por @usuario, nombre o nota")}" />
+              <input class="wfm-input wfm-input-search" data-filter="search" type="text" aria-label="${t("Buscar perfil na lista", "Search profile in the list", "Buscar perfil en la lista")}" placeholder="${t("Buscar...", "Search...", "Buscar...")}" title="${t("Filtra por @usuário, nome ou nota", "Filter by @user, name or note", "Filtrar por @usuario, nombre o nota")}" />
               <details class="wfm-quick">
                 <summary class="wfm-btn" title="${t("Abre atalhos de exportação, seleção e configurações", "Open export, selection and settings shortcuts", "Abrir accesos de exportación, selección y ajustes")}">${t("Ações rápidas", "Quick actions", "Acciones rápidas")}</summary>
                 <div class="wfm-quick-menu">
@@ -679,7 +695,7 @@
 
           <section class="wfm-status">
             <div class="wfm-status-top">
-              <div class="wfm-status-line" data-status="text">${t("Pronto para carregar.", "Ready to load.", "Listo para cargar.")}</div>
+              <div class="wfm-status-line" data-status="text" role="status" aria-live="polite">${t("Pronto para carregar.", "Ready to load.", "Listo para cargar.")}</div>
               <div class="wfm-risk-panel">
                 <span class="wfm-risk-pill is-low" data-risk-level title="${t("Chance estimada de o Instagram bloquear a conta pelo ritmo de remoções", "Estimated chance of Instagram blocking the account at this removal pace", "Probabilidad estimada de que Instagram bloquee la cuenta a este ritmo de eliminaciones")}" data-tooltip-type="warn">${t("Risco: Baixo", "Risk: Low", "Riesgo: Bajo")}</span>
                 <span class="wfm-risk-count" data-risk-minute title="${t("Uso atual no limite por minuto", "Current usage against minute limit", "Uso actual respecto al límite por minuto")}" data-tooltip-type="warn">0/5 min</span>
@@ -1521,6 +1537,40 @@
     ui.overlay.appendChild(backdrop);
   }
 
+
+
+  function showResumeBannerIfNeeded() {
+    if (!state.resumeData || !state.resumeData.users.length || state.loading) {
+      return;
+    }
+    if (!ui || !ui.overlay || ui.overlay.querySelector(".wfm-resume-banner")) {
+      return;
+    }
+    const count = state.resumeData.users.length;
+    const card = document.createElement("div");
+    card.className = "wfm-rating-prompt wfm-resume-banner";
+    card.setAttribute("role", "dialog");
+    card.innerHTML = `
+      <div class="wfm-rating-text">
+        <strong>${t("Análise interrompida", "Check interrupted", "Análisis interrumpido")}</strong>
+        <span>${t(`A última análise parou com ${count} perfis lidos. Retomar continua de onde parou, sem reler tudo.`, `The last check stopped with ${count} profiles read. Resuming continues where it stopped, without reading everything again.`, `El último análisis se detuvo con ${count} perfiles leídos. Retomar continúa donde se detuvo, sin leer todo de nuevo.`)}</span>
+      </div>
+      <div class="wfm-rating-actions">
+        <button type="button" class="wfm-btn" data-resume-fresh>${t("Começar do zero", "Start over", "Empezar de cero")}</button>
+        <button type="button" class="wfm-btn wfm-btn-primary" data-resume-go>${t("Retomar análise", "Resume check", "Retomar análisis")}</button>
+      </div>`;
+    card.querySelector("[data-resume-fresh]").addEventListener("click", () => {
+      state.resumeData = null;
+      persistState();
+      card.remove();
+      loadData();
+    });
+    card.querySelector("[data-resume-go]").addEventListener("click", () => {
+      card.remove();
+      loadData({ resume: true });
+    });
+    ui.overlay.appendChild(card);
+  }
 
   function showRatingPromptIfNeeded() {
     if (state.settings.ratingPromptDone || !state.settings.onboardingDone) {
@@ -3008,7 +3058,7 @@
     }
   }
 
-  async function loadData() {
+  async function loadData(options = {}) {
     if (!state.viewerId) {
       setStatus(t("Você não está logado no Instagram nesta aba. Entre na sua conta e tente de novo.", "You are not signed in to Instagram in this tab. Sign in and try again.", "No iniciaste sesión en Instagram en esta pestaña. Inicia sesión e inténtalo de nuevo."), "error");
       return;
@@ -3037,9 +3087,21 @@
     setStatus(t("Carregando lista de perfis seguidos...", "Loading followed profiles list...", "Cargando lista de perfiles seguidos..."));
     updateActionButtons();
 
-    const found = [];
-    const seenIds = new Set();
-    let maxId = "";
+    const resuming = Boolean(options.resume && state.resumeData && state.resumeData.users.length);
+    const found = resuming ? state.resumeData.users.slice() : [];
+    const seenIds = new Set(found.map((u) => u.id));
+    let maxId = resuming ? state.resumeData.maxId : "";
+    if (resuming) {
+      state.pageCount = state.resumeData.pageCount || 0;
+      state.totalFollowing = found.length;
+      setStatus(t(
+        `Retomando a análise de onde parou: ${found.length} perfis já lidos.`,
+        `Resuming the check where it stopped: ${found.length} profiles already read.`,
+        `Retomando el análisis donde se detuvo: ${found.length} perfiles ya leídos.`
+      ));
+    } else {
+      state.resumeData = null;
+    }
     let followerPageCount = 0;
     let lastStreamRenderTs = 0;
 
@@ -3086,6 +3148,14 @@
         if (state.pageCount === 1 || state.pageCount % 5 === 0) {
           streamUsers(false);
         }
+
+        state.resumeData = {
+          users: found.slice(),
+          maxId: page && page.next_max_id ? String(page.next_max_id) : "",
+          pageCount: state.pageCount,
+          savedAt: Date.now(),
+        };
+        persistState();
 
         if (stopReading) {
           break;
@@ -3173,6 +3243,8 @@
       if (state.stopRequested) {
         setStatus(t("Carregamento interrompido manualmente.", "Loading manually interrupted.", "Carga interrumpida manualmente."), "error");
       } else if (!state.users.length) {
+        state.resumeData = null;
+        persistState();
         setStatus(t("Nenhum perfil encontrado.", "No profiles found.", "Ningún perfil encontrado."), "ok");
       } else {
         setStatus(
@@ -3183,6 +3255,8 @@
           ),
           "ok"
         );
+        state.resumeData = null;
+        persistState();
         showRatingPromptIfNeeded();
       }
 
@@ -4704,6 +4778,10 @@
       ),
       "error"
     );
+  } else if (state.resumeData && state.resumeData.users.length) {
+    setStatus(t("Você tem uma análise interrompida para retomar.", "You have an interrupted check to resume.", "Tienes un análisis interrumpido para retomar."));
+    showOnboardingIfNeeded();
+    showResumeBannerIfNeeded();
   } else {
     setStatus(t("Iniciando carregamento automático...", "Starting automatic loading...", "Iniciando carga automática..."));
     showOnboardingIfNeeded();
