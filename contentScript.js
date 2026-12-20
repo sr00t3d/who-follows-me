@@ -1320,13 +1320,13 @@
     const risk = updateRiskIndicator();
     if (risk.level === "high") {
       state.risk.lastNoticeAt = now;
-      setStatus(t("Risco alto: reduza o ritmo para evitar feedback_required.", "High risk: slow down to avoid feedback_required.", "Riesgo alto: reduzca el ritmo para evitar feedback_required."), "error");
+      setStatus(t(`Risco alto de bloqueio: ${risk.minuteCount}/5 no último minuto e ${risk.hourCount}/60 na última hora. Espere o contador baixar ou use a velocidade Lenta antes de continuar.`, `High block risk: ${risk.minuteCount}/5 in the last minute and ${risk.hourCount}/60 in the last hour. Wait for the counter to drop or switch to Slow speed before continuing.`, `Riesgo alto de bloqueo: ${risk.minuteCount}/5 en el último minuto y ${risk.hourCount}/60 en la última hora. Espere a que baje el contador o use la velocidad Lenta antes de continuar.`), "error");
       return;
     }
 
     if (risk.level === "medium" && risk.minuteCount >= 3) {
       state.risk.lastNoticeAt = now;
-      setStatus(t("Risco médio: você está perto do limite por minuto.", "Medium risk: you are close to the minute limit.", "Riesgo medio: está cerca del límite por minuto."), "error");
+      setStatus(t(`Risco médio de bloqueio: ${risk.minuteCount}/5 no último minuto. Diminua o ritmo para não travar a conta.`, `Medium block risk: ${risk.minuteCount}/5 in the last minute. Slow down to avoid an account block.`, `Riesgo medio de bloqueo: ${risk.minuteCount}/5 en el último minuto. Reduzca el ritmo para no bloquear la cuenta.`), "error");
     }
   }
 
@@ -2573,9 +2573,9 @@
       const proceed = await showConfirmDialog({
         title: t("Risco alto detectado", "High risk detected", "Riesgo alto detectado"),
         text: t(
-          `Risco alto (${risk.minuteCount}/5 no minuto, ${risk.hourCount}/60 na hora). Desejá continuar?`,
-          `High risk (${risk.minuteCount}/5 in the last minute, ${risk.hourCount}/60 in the last hour). Continue?`,
-          `Riesgo alto (${risk.minuteCount}/5 en el último minuto, ${risk.hourCount}/60 en la hora). ¿Desea continuar?`
+          `Você já removeu ${risk.minuteCount} contas no último minuto e ${risk.hourCount} na última hora. Continuar agora aumenta a chance de o Instagram bloquear temporariamente a conta. Deseja continuar mesmo assim?`,
+          `You already removed ${risk.minuteCount} accounts in the last minute and ${risk.hourCount} in the last hour. Continuing now raises the chance of a temporary Instagram block. Continue anyway?`,
+          `Ya eliminó ${risk.minuteCount} cuentas en el último minuto y ${risk.hourCount} en la última hora. Continuar ahora aumenta la probabilidad de un bloqueo temporal de Instagram. ¿Desea continuar de todos modos?`
         ),
         icon: "warning",
         confirmText: t("Continuar mesmo assim", "Continue anyway", "Continuar de todos modos"),
