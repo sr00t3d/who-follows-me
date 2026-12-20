@@ -1358,6 +1358,32 @@
     state.stats.selected = state.selected.size;
   }
 
+
+  function reconcileLostFollowers(lostFollowers, currentFollowerIdSet) {
+    return (Array.isArray(lostFollowers) ? lostFollowers : []).filter(
+      (u) => u && u.id && !currentFollowerIdSet.has(String(u.id))
+    );
+  }
+
+  function buildLostViewUsers(users, lostFollowers) {
+    const byId = new Map((users || []).map((u) => [String(u.id), u]));
+    return (lostFollowers || []).map((lost) => {
+      const current = byId.get(String(lost.id));
+      if (current) return { ...current, lostAt: lost.lostAt };
+      return {
+        id: String(lost.id),
+        username: lost.username || "",
+        fullName: lost.fullName || "",
+        profilePic: lost.profilePic || "",
+        isVerified: false,
+        isPrivate: false,
+        followsViewer: false,
+        lostAt: lost.lostAt,
+        historyOnly: true,
+      };
+    });
+  }
+
   function getFilteredUsers() {
     const searchTerm = (ui && ui.search ? ui.search.value : "").trim().toLowerCase();
     const onlyVerified = Boolean(ui && ui.filterVerified && ui.filterVerified.checked);
@@ -1366,7 +1392,11 @@
     const sort = (ui && ui.sort ? ui.sort.value : "default");
     const tier = (ui && ui.tier ? ui.tier.value : state.settings.filterTier || "all");
 
-    let result = state.users.filter((user) => {
+    const sourceUsers =
+      state.settings.viewFilter === "lost"
+        ? buildLostViewUsers(state.users, state.lostFollowers)
+        : state.users;
+    let result = sourceUsers.filter((user) => {
       if (state.settings.viewFilter === "nonfollowers" && user.followsViewer) {
         return false;
       }
@@ -3294,6 +3324,9 @@
     // Detecta quem deixou de te seguir (Lost Followers)
     const currentFollowers = state.users.filter((u) => u.followsViewer);
     const currentFollowerIdSet = new Set(currentFollowers.map((u) => u.id));
+
+    state.lostFollowers = reconcileLostFollowers(state.lostFollowers, currentFollowerIdSet);
+    state.lostFollowerIds = new Set(state.lostFollowers.map((u) => String(u.id)));
 
     if (Array.isArray(state.followersSnapshot) && state.followersSnapshot.length > 0) {
       state.followersSnapshot.forEach((oldFollower) => {

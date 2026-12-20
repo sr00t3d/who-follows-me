@@ -43,7 +43,9 @@ const factory = new Function(
     extractFunction("buildUsersFromInstagramFile"),
     extractFunction("readZipTextEntries"),
     extractFunction("evaluateUnfollowEligibility"),
-    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility };",
+    extractFunction("reconcileLostFollowers"),
+    extractFunction("buildLostViewUsers"),
+    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility, reconcileLostFollowers, buildLostViewUsers };",
   ].join("\n")
 );
 const api = factory(state, getCooldownRemainingMs);
@@ -123,4 +125,22 @@ test("locales da loja são JSON válido com nome e descrição", () => {
     assert.ok(messages.appDesc.message.length > 0, locale);
     assert.ok(messages.appDesc.message.length <= 132, `${locale} resumo acima de 132`);
   }
+});
+
+test("Perdidos: quem voltou a seguir sai do histórico", () => {
+  const lost = [{ id: "1", username: "voltou" }, { id: "2", username: "sumiu" }];
+  assert.deepEqual(api.reconcileLostFollowers(lost, new Set(["1"])), [{ id: "2", username: "sumiu" }]);
+});
+
+test("Perdidos: lista mostra histórico mesmo fora de quem segue hoje", () => {
+  const users = [{ id: "2", username: "sumiu", followsViewer: false }];
+  const lost = [
+    { id: "2", username: "sumiu", lostAt: 10 },
+    { id: "3", username: "antigo", fullName: "Antigo", lostAt: 5 },
+  ];
+  const view = api.buildLostViewUsers(users, lost);
+  assert.equal(view.length, 2);
+  assert.equal(view[0].lostAt, 10);
+  assert.equal(view[1].username, "antigo");
+  assert.equal(view[1].historyOnly, true);
 });
