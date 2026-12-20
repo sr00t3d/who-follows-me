@@ -197,6 +197,7 @@
       filterNoPic: false,
       autoLoadProfileStats: false,
       onboardingDone: false,
+      ratingPromptDone: false,
       customDelays: {
         minFetchDelay: 900,
         maxFetchDelay: 1700,
@@ -447,6 +448,7 @@
       state.settings.filterNoPic = Boolean(parsed.settings.filterNoPic);
       state.settings.autoLoadProfileStats = Boolean(parsed.settings.autoLoadProfileStats);
       state.settings.onboardingDone = Boolean(parsed.settings.onboardingDone);
+      state.settings.ratingPromptDone = Boolean(parsed.settings.ratingPromptDone);
       if (parsed.settings.customDelays && typeof parsed.settings.customDelays === "object") {
         const cd = parsed.settings.customDelays;
         state.settings.customDelays = {
@@ -1515,6 +1517,39 @@
       backdrop.remove();
     });
     ui.overlay.appendChild(backdrop);
+  }
+
+
+  function showRatingPromptIfNeeded() {
+    if (state.settings.ratingPromptDone || !state.settings.onboardingDone) {
+      return;
+    }
+    if (!ui || !ui.overlay || ui.overlay.querySelector(".wfm-rating-prompt")) {
+      return;
+    }
+    const card = document.createElement("div");
+    card.className = "wfm-rating-prompt";
+    card.setAttribute("role", "dialog");
+    card.innerHTML = `
+      <div class="wfm-rating-text">
+        <strong>${t("A análise ajudou você?", "Did this check help you?", "¿Te ayudó el análisis?")}</strong>
+        <span>${t("Uma avaliação na Chrome Web Store ajuda outras pessoas a encontrar a extensão. Leva menos de um minuto e não muda nada no seu uso.", "A rating on the Chrome Web Store helps other people find the extension. It takes under a minute and changes nothing in your use.", "Una valoración en la Chrome Web Store ayuda a otras personas a encontrar la extensión. Tarda menos de un minuto y no cambia nada en tu uso.")}</span>
+      </div>
+      <div class="wfm-rating-actions">
+        <button type="button" class="wfm-btn" data-rating-dismiss>${t("Agora não", "Not now", "Ahora no")}</button>
+        <button type="button" class="wfm-btn wfm-btn-primary" data-rating-open>${t("Avaliar na loja", "Rate on the store", "Valorar en la tienda")}</button>
+      </div>`;
+    const finish = () => {
+      state.settings.ratingPromptDone = true;
+      persistState();
+      card.remove();
+    };
+    card.querySelector("[data-rating-dismiss]").addEventListener("click", finish);
+    card.querySelector("[data-rating-open]").addEventListener("click", () => {
+      window.open("https://chromewebstore.google.com/detail/ecfokafaabljgocaeheiejiffmdhbgll/reviews", "_blank", "noopener,noreferrer");
+      finish();
+    });
+    ui.overlay.appendChild(card);
   }
 
   function renderList(options = {}) {
@@ -3141,6 +3176,7 @@
           ),
           "ok"
         );
+        showRatingPromptIfNeeded();
       }
 
       setProgress(1);

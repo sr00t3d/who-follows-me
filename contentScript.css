@@ -2027,3 +2027,55 @@
 #wfm-overlay.wfm-theme-dark .wfm-onboarding-steps li span {
   color: #aebdd2;
 }
+
+#wfm-overlay .wfm-rating-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 2147482900;
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: #ffffff;
+  color: #22344a;
+  border: 1px solid #d7e2f0;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+#wfm-overlay .wfm-rating-text {
+  flex: 1 1 280px;
+  display: grid;
+  gap: 3px;
+}
+
+#wfm-overlay .wfm-rating-text strong {
+  font-size: 14px;
+}
+
+#wfm-overlay .wfm-rating-text span {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #596b7f;
+}
+
+#wfm-overlay .wfm-rating-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-rating-prompt {
+  background: #1b2436;
+  color: #eef3fb;
+  border-color: #3a4a63;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-rating-text span {
+  color: #aebdd2;
+}
