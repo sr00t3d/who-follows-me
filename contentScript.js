@@ -4,7 +4,7 @@
   }
 
   const HISTORY_LIMIT = 12;
-  const APP_VERSION = "2.0.2";
+  const APP_VERSION = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || "2.0.4";
 
   const DEFAULT_LANG = (() => {
     const loc = String(navigator.language || "").toLowerCase();
