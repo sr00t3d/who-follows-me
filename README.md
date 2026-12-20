@@ -2,7 +2,7 @@
 
 Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocastelo.com.br/projetos/en/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
 
-![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.2-blue.svg)
+![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.4-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Who Follows Me cover" />
 
@@ -13,6 +13,15 @@ Most third-party unfollower tools ask for your Instagram credentials or fire bur
 ## Quick start
 
 **Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — or manually: `git clone https://github.com/sr00t3d/who-follows-me.git`, open `chrome://extensions/`, enable Developer mode and **Load unpacked** on the cloned folder. Then sign in at instagram.com and click the extension icon. Full details in [Installation](#installation) below.
+
+## What changed in v2.0.4
+
+Security hardening from a local audit of v2.0.3 (which localized the Chrome Web Store listing in English and Portuguese):
+
+- CSV export now neutralizes spreadsheet formula injection in profile names and notes.
+- Removed the unused `i.instagram.com` host permission; the extension now requests host access to `www.instagram.com` only.
+- Profile picture URLs are accepted only over `https:` before rendering or storage.
+- The background worker now rejects runtime messages that do not come from this extension itself.
 
 ## What changed in v2.0.2
 

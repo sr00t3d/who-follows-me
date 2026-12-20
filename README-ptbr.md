@@ -2,7 +2,7 @@
 
 English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com.br/projetos/br/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
 
-![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.2-blue.svg)
+![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.4-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Capa Who Follows Me" />
 
@@ -14,6 +14,15 @@ Boa parte das ferramentas desse tipo pede login e senha da conta ou dispara raja
 ## Início rápido
 
 **Instalar:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — ou manualmente: `git clone https://github.com/sr00t3d/who-follows-me.git`, abra `chrome://extensions/`, ative o Modo do desenvolvedor e clique em **Carregar sem compactação** na pasta clonada. Depois entre no instagram.com e clique no ícone da extensão. Detalhes completos em [Instalação](#instalação) abaixo.
+
+## O que mudou na versão 2.0.4
+
+Endurecimento de segurança a partir de auditoria local da 2.0.3 (que localizou a ficha da Chrome Web Store em inglês e português):
+
+- A exportação CSV agora neutraliza formula injection de planilha em nomes de perfil e notas.
+- Removida a permissão de host `i.instagram.com`, que não era usada; a extensão pede acesso só a `www.instagram.com`.
+- URLs de foto de perfil só são aceitas via `https:` antes de exibir ou salvar.
+- O worker de segundo plano agora rejeita mensagens que não venham da própria extensão.
 
 ## O que mudou na versão 2.0.2
 

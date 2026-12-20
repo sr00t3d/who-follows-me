@@ -21,6 +21,15 @@ function injectIntoTab(tabId) {
   });
 }
 
+function safeProfilePicUrl(value) {
+  try {
+    const parsed = new URL(String(value || ""));
+    return parsed.protocol === "https:" ? parsed.href : "";
+  } catch (_) {
+    return "";
+  }
+}
+
 function isInstagramUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") {
     return false;
@@ -298,7 +307,7 @@ async function runBackgroundScan() {
             id,
             username: String((node && node.username) || ""),
             fullName: String((node && node.full_name) || ""),
-            profilePic: String((node && node.profile_pic_url) || ""),
+            profilePic: safeProfilePicUrl(node && node.profile_pic_url),
             followsViewer: false,
           });
         });
@@ -722,6 +731,11 @@ async function mainWorldUnfollowInPage(targetUserId, targetUsername) {
 // Mensageria com a interface (contentScript.js)
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object") {
+    return false;
+  }
+
+  // Só contextos da própria extensão podem falar com o background.
+  if (!sender || sender.id !== chrome.runtime.id) {
     return false;
   }
 

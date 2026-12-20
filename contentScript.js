@@ -40,6 +40,15 @@
     }
   }
 
+  function safeProfilePicUrl(value) {
+    try {
+      const parsed = new URL(String(value || ""));
+      return parsed.protocol === "https:" ? parsed.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
   function isDefaultAvatar(url) {
     if (!url || typeof url !== "string") return true;
     const lower = url.toLowerCase();
@@ -1567,7 +1576,7 @@
         </label>
 
         <a href="https://www.instagram.com/${encodeURIComponent(user.username)}/" target="_blank" rel="noopener noreferrer" class="wfm-row-profile">
-          <img src="${escapeHTML(user.profilePic)}" alt="${escapeHTML(user.username)}" loading="lazy" />
+          <img src="${escapeHTML(safeProfilePicUrl(user.profilePic))}" alt="${escapeHTML(user.username)}" loading="lazy" />
           <span>
             <strong>@${escapeHTML(user.username)}</strong>
             <small>${escapeHTML(user.fullName || t("Sem nome", "No name", "Sin nombre"))}</small>
@@ -2809,7 +2818,7 @@
       id: String(node.pk || node.id || ""),
       username: String(node.username || ""),
       fullName: String(node.full_name || ""),
-      profilePic: String(node.profile_pic_url || ""),
+      profilePic: safeProfilePicUrl(node.profile_pic_url),
       isPrivate: Boolean(node.is_private),
       isVerified: Boolean(node.is_verified),
       followsViewer: Boolean(followsViewer),
@@ -3337,6 +3346,13 @@
     renderList();
   }
 
+  function escapeCSVCell(value) {
+    const text = String(value ?? "");
+    // Neutraliza formula injection: planilha não deve executar o campo.
+    const safe = /^\s*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replaceAll('"', '""')}"`;
+  }
+
   function toCSV(items) {
     const header = [
       "id",
@@ -3363,9 +3379,7 @@
         `https://www.instagram.com/${item.username}/`,
       ];
 
-      return cols
-        .map((value) => `"${String(value).replaceAll('"', '""')}"`)
-        .join(",");
+      return cols.map(escapeCSVCell).join(",");
     });
 
     return [header.join(","), ...lines].join("\n");

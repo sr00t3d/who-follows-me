@@ -1,5 +1,23 @@
 # Devlog: Who Follows Me?
 
+## Versão 2.0.4 (Dezembro de 2026)
+
+### Endurecimento de segurança (auditoria local da 2.0.3)
+- Exportação CSV neutraliza formula injection: campo começando com `=`, `+`, `-`, `@`, tab ou CR ganha apóstrofo antes de ir para a planilha.
+- Removida a host permission `i.instagram.com`, sem uso no código; resta só `www.instagram.com`. Removido também o `update_url` do manifest, pois a atualização é gerenciada pela Chrome Web Store.
+- Foto de perfil só é aceita com esquema `https:` (`safeProfilePicUrl` em `contentScript.js` e `background.js`), na coleta e na renderização.
+- `chrome.runtime.onMessage` no background rejeita remetente que não seja a própria extensão (`sender.id !== chrome.runtime.id`), além da validação de aba do Instagram que já existia no unfollow.
+
+---
+
+## Versão 2.0.3 (Dezembro de 2026)
+
+### Ficha da loja localizada
+- Nome e resumo da Chrome Web Store em inglês e português via `_locales/en` e `_locales/pt_BR`, com `default_locale` e `homepage_url` para a página do projeto.
+- `build-zip.js` passou a incluir os arquivos de locale no pacote.
+
+---
+
 ## Versão 2.0.2 (Dezembro de 2026)
 
 ### Correções no fluxo de unfollow e anti-bloqueio
