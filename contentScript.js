@@ -196,6 +196,7 @@
       blacklistWithNote: false,
       filterNoPic: false,
       autoLoadProfileStats: false,
+      onboardingDone: false,
       customDelays: {
         minFetchDelay: 900,
         maxFetchDelay: 1700,
@@ -445,6 +446,7 @@
       state.settings.blacklistWithNote = Boolean(parsed.settings.blacklistWithNote);
       state.settings.filterNoPic = Boolean(parsed.settings.filterNoPic);
       state.settings.autoLoadProfileStats = Boolean(parsed.settings.autoLoadProfileStats);
+      state.settings.onboardingDone = Boolean(parsed.settings.onboardingDone);
       if (parsed.settings.customDelays && typeof parsed.settings.customDelays === "object") {
         const cd = parsed.settings.customDelays;
         state.settings.customDelays = {
@@ -1414,6 +1416,107 @@
     return result;
   }
 
+
+  function emptyState(title, text) {
+    return `<div class="wfm-empty"><div class="wfm-empty-title">${title}</div><div class="wfm-empty-text">${text}</div></div>`;
+  }
+
+  function getEmptyStateHTML() {
+    if (!state.viewerId) {
+      return emptyState(
+        t("Entre na sua conta do Instagram", "Sign in to your Instagram account", "Inicia sesión en tu cuenta de Instagram"),
+        t("Não consegui identificar seu login nesta aba. Abra instagram.com, entre na sua conta e clique no ícone da extensão de novo.", "I could not find your login in this tab. Open instagram.com, sign in and click the extension icon again.", "No pude identificar tu sesión en esta pestaña. Abre instagram.com, inicia sesión y haz clic en el icono de la extensión de nuevo.")
+      );
+    }
+    if (!state.users.length) {
+      if (state.loading) {
+        return emptyState(
+          t("Analisando quem você segue...", "Checking who you follow...", "Analizando a quién sigues..."),
+          t("Estou lendo sua lista e conferindo quem segue você de volta. Em contas grandes isso pode levar alguns minutos, pode deixar esta aba aberta.", "I am reading your list and checking who follows you back. On large accounts this can take a few minutes, keep this tab open.", "Estoy leyendo tu lista y comprobando quién te sigue de vuelta. En cuentas grandes puede tardar unos minutos, deja esta pestaña abierta.")
+        );
+      }
+      return emptyState(
+        t("Pronto para analisar", "Ready to check", "Listo para analizar"),
+        t("Clique em Recarregar para ver quem não segue você de volta. Nada é removido sem você confirmar.", "Click Reload to see who does not follow you back. Nothing is removed without your confirmation.", "Haz clic en Recargar para ver quién no te sigue de vuelta. Nada se elimina sin tu confirmación.")
+      );
+    }
+    const searchActive = Boolean(ui && ui.search && ui.search.value.trim());
+    const filterActive = Boolean(
+      (ui && ui.filterVerified && ui.filterVerified.checked) ||
+      (ui && ui.filterPrivate && ui.filterPrivate.checked) ||
+      (ui && ui.filterNoPic && ui.filterNoPic.checked) ||
+      (ui && ui.tier && ui.tier.value && ui.tier.value !== "all")
+    );
+    if (searchActive || filterActive) {
+      return emptyState(
+        t("Nenhum perfil com essa busca ou filtro", "No profile matches this search or filter", "Ningún perfil con esa búsqueda o filtro"),
+        t("Limpe a busca ou desligue um filtro para ver a lista de novo. Nada foi apagado.", "Clear the search or turn a filter off to see the list again. Nothing was deleted.", "Borra la búsqueda o desactiva un filtro para ver la lista de nuevo. No se borró nada.")
+      );
+    }
+    if (state.settings.viewFilter === "lost") {
+      return emptyState(
+        t("Ninguém deixou de seguir você", "Nobody unfollowed you", "Nadie dejó de seguirte"),
+        t("Desde a última análise, nenhum seguidor sumiu. Ative o aviso de seguidor perdido para ser avisado quando isso acontecer.", "Since the last check, no follower disappeared. Turn on lost follower alerts to be notified when it happens.", "Desde el último análisis, ningún seguidor desapareció. Activa el aviso de seguidor perdido para enterarte cuando pase.")
+      );
+    }
+    if (state.settings.viewFilter === "protected") {
+      return emptyState(
+        t("Nenhum perfil protegido ainda", "No protected profile yet", "Ningún perfil protegido aún"),
+        t("Toque em Proteger em quem você nunca quer remover, como amigos e clientes. Perfil protegido nunca entra na remoção em lote.", "Tap Protect on people you never want to remove, like friends and clients. Protected profiles never enter bulk removal.", "Toca Proteger en quien nunca quieres eliminar, como amigos y clientes. Un perfil protegido nunca entra en la eliminación en lote.")
+      );
+    }
+    if (state.settings.viewFilter === "with_note") {
+      return emptyState(
+        t("Nenhum perfil com nota ainda", "No profile with a note yet", "Ningún perfil con nota aún"),
+        t("Use Adicionar nota para lembrar quem é cada pessoa, por exemplo cliente, amigo ou não remover.", "Use Add note to remember who each person is, for example client, friend or do not remove.", "Usa Añadir nota para recordar quién es cada persona, por ejemplo cliente, amigo o no eliminar.")
+      );
+    }
+    if (state.settings.viewFilter === "followers_back") {
+      return emptyState(
+        t("Ninguém segue você de volta nesta lista", "Nobody in this list follows you back", "Nadie de esta lista te sigue de vuelta"),
+        t("Confira na aba Não te seguem para ver todos os perfis e decidir com calma quem fica.", "Check the Does not follow back tab to see every profile and calmly decide who stays.", "Mira la pestaña No te siguen para ver todos los perfiles y decidir con calma quién se queda.")
+      );
+    }
+    return emptyState(
+      t("Boa notícia: todos seguem você de volta", "Good news: everyone follows you back", "Buena noticia: todos te siguen de vuelta"),
+      t("Quem você segue também segue você. Nada para limpar por aqui.", "Everyone you follow also follows you. Nothing to clean up here.", "Todos los que sigues también te siguen. Nada que limpiar por aquí.")
+    );
+  }
+
+  function showOnboardingIfNeeded() {
+    if (state.settings.onboardingDone || !state.viewerId || !ui || !ui.overlay) {
+      return;
+    }
+    if (ui.overlay.querySelector(".wfm-onboarding-backdrop")) {
+      return;
+    }
+    const backdrop = document.createElement("div");
+    backdrop.className = "wfm-onboarding-backdrop";
+    backdrop.innerHTML = `
+      <div class="wfm-onboarding" role="dialog" aria-modal="true">
+        <div class="wfm-onboarding-title">${t("Bem-vindo ao Who Follows Me?", "Welcome to Who Follows Me?", "Bienvenido a Who Follows Me?")}</div>
+        <p class="wfm-onboarding-sub">${t("Em menos de um minuto você entende o painel. Nada é removido sem você confirmar.", "In under a minute you will understand the panel. Nothing is removed without your confirmation.", "En menos de un minuto entiendes el panel. Nada se elimina sin tu confirmación.")}</p>
+        <ol class="wfm-onboarding-steps">
+          <li><strong>${t("Analise", "Check", "Analiza")}</strong><span>${t("A extensão lê quem você segue e mostra quem não segue você de volta.", "The extension reads who you follow and shows who does not follow you back.", "La extensión lee a quién sigues y muestra quién no te sigue de vuelta.")}</span></li>
+          <li><strong>${t("Proteja quem importa", "Protect who matters", "Protege a quien importa")}</strong><span>${t("Marque amigos e clientes como protegidos. Eles nunca entram na remoção em lote.", "Mark friends and clients as protected. They never enter bulk removal.", "Marca amigos y clientes como protegidos. Nunca entran en la eliminación en lote.")}</span></li>
+          <li><strong>${t("Remova com calma", "Remove calmly", "Elimina con calma")}</strong><span>${t("Use o lote seguro de 15 ou teste antes no modo simulação. O ritmo é lento de propósito para não travar sua conta.", "Use the safe batch of 15 or test first in simulation mode. The pace is slow on purpose so your account is not blocked.", "Usa el lote seguro de 15 o prueba antes en modo simulación. El ritmo es lento a propósito para no bloquear tu cuenta.")}</span></li>
+        </ol>
+        <div class="wfm-onboarding-actions">
+          <button type="button" class="wfm-btn" data-onboarding-later>${t("Ver depois", "Later", "Ver después")}</button>
+          <button type="button" class="wfm-btn wfm-btn-primary" data-onboarding-start>${t("Entendi, começar", "Got it, start", "Entendido, empezar")}</button>
+        </div>
+      </div>`;
+    backdrop.querySelector("[data-onboarding-start]").addEventListener("click", () => {
+      state.settings.onboardingDone = true;
+      persistState();
+      backdrop.remove();
+    });
+    backdrop.querySelector("[data-onboarding-later]").addEventListener("click", () => {
+      backdrop.remove();
+    });
+    ui.overlay.appendChild(backdrop);
+  }
+
   function renderList(options = {}) {
     const { resetScroll = false } = options;
     const users = getFilteredUsers();
@@ -1423,15 +1526,8 @@
     state.view.lastRangeKey = "";
     state.view.virtualEnabled = users.length > 1200;
 
-    if (!state.users.length) {
-      ui.list.innerHTML = `<div class="wfm-empty">${t("Clique em Recarregar para analisar quem você segue.", "Click Reload to check who you follow.", "Haz clic en Recargar para analizar a quién sigues.")}</div>`;
-      updateStats();
-      updateActionButtons();
-      return;
-    }
-
-    if (!users.length) {
-      ui.list.innerHTML = `<div class="wfm-empty">${t("Nenhum perfil corresponde aos filtros atuais.", "No profile matches the current filters.", "Ningún perfil coincide con los filtros actuales.")}</div>`;
+    if (!state.users.length || !users.length) {
+      ui.list.innerHTML = getEmptyStateHTML();
       updateStats();
       updateActionButtons();
       return;
@@ -4396,6 +4492,7 @@
     );
   } else {
     setStatus(t("Iniciando carregamento automático...", "Starting automatic loading...", "Iniciando carga automática..."));
+    showOnboardingIfNeeded();
     loadData();
   }
 })();

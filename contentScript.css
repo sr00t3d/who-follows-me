@@ -1934,3 +1934,96 @@
 
 
 
+
+#wfm-overlay .wfm-empty-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #22344a;
+  margin-bottom: 6px;
+}
+
+#wfm-overlay .wfm-empty-text {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+#wfm-overlay .wfm-onboarding-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(10, 18, 32, 0.55);
+}
+
+#wfm-overlay .wfm-onboarding {
+  width: min(520px, 100%);
+  border-radius: 16px;
+  padding: 24px 24px 18px;
+  background: #ffffff;
+  color: #22344a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+#wfm-overlay .wfm-onboarding-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+#wfm-overlay .wfm-onboarding-sub {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #596b7f;
+  margin: 0 0 14px;
+}
+
+#wfm-overlay .wfm-onboarding-steps {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  display: grid;
+  gap: 12px;
+}
+
+#wfm-overlay .wfm-onboarding-steps li strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+
+#wfm-overlay .wfm-onboarding-steps li span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #46586e;
+}
+
+#wfm-overlay .wfm-onboarding-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-empty {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #3a4a63;
+  color: #aebdd2;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-empty-title {
+  color: #eef3fb;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-onboarding {
+  background: #1b2436;
+  color: #eef3fb;
+}
+
+#wfm-overlay.wfm-theme-dark .wfm-onboarding-sub,
+#wfm-overlay.wfm-theme-dark .wfm-onboarding-steps li span {
+  color: #aebdd2;
+}
