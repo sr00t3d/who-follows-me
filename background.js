@@ -424,7 +424,7 @@ async function runBackgroundScan() {
       chrome.notifications.create({
         type: "basic",
         iconUrl: "icon128.png",
-        title: "Who Follows Me? - Alerta de Unfollow",
+        title: "Who Follows Me? - Alguém deixou de seguir você",
         message: `${newLostList.length} pessoa(s) deixaram de te seguir: ${names}${extra}`,
         priority: 2,
       });

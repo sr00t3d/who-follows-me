@@ -561,7 +561,7 @@
           <header class="wfm-header">
             <div>
               <h1 class="wfm-title">${t("Who Follows Me?", "Who Follows Me?", "¿Quién me sigue?")}</h1>
-              <p>${t("Painel completo com filtros, histórico, proteção e unfollow seguro.", "Full dashboard with filters, history, protection and safer unfollow.", "Panel completo con filtros, historial, protección y dejar de seguir seguro.")} <span class="wfm-version-badge">${t("Versão", "Version", "Versión")} ${APP_VERSION}</span></p>
+              <p>${t("Veja quem não segue você de volta, proteja quem importa e limpe a lista com calma.", "See who does not follow you back, protect who matters and clean your list calmly.", "Mira quién no te sigue de vuelta, protege a quien importa y limpia tu lista con calma.")} <span class="wfm-version-badge">${t("Versão", "Version", "Versión")} ${APP_VERSION}</span></p>
               <p class="wfm-dev-credit">${t("Desenvolvido por perciocastelo", "Developed by perciocastelo", "Desarrollado por perciocastelo")}</p>
               <div class="wfm-dev-links">
                 <a class="wfm-dev-link" href="https://perciocastelo.com.br/projetos/who-follows-me.html" target="_blank" rel="noopener noreferrer" title="${t("Abrir site oficial", "Open official website", "Abrir sitio web oficial")}">
@@ -598,23 +598,23 @@
                 <summary class="wfm-btn" title="${t("Abre atalhos de exportação, seleção e configurações", "Open export, selection and settings shortcuts", "Abrir accesos de exportación, selección y ajustes")}">${t("Ações rápidas", "Quick actions", "Acciones rápidas")}</summary>
                 <div class="wfm-quick-menu">
                   <div class="wfm-quick-grid">
-                    <button class="wfm-btn" data-action="export-csv" type="button" title="${t("Baixa planilha com os dados atuais", "Download spreadsheet with current data", "Descargar hoja de cálculo con datos actuales")}" disabled>${t("Exportar CSV", "Export CSV", "Exportar CSV")}</button>
-                    <button class="wfm-btn" data-action="export-json" type="button" title="${t("Baixa JSON detalhado com filtros e estatísticas", "Download detailed JSON with filters and stats", "Descargar JSON detallado con filtros e estadísticas")}" disabled>${t("Exportar JSON", "Export JSON", "Exportar JSON")}</button>
-                    <button class="wfm-btn" data-action="export-whitelist" type="button" title="${t("Salva backup das notas e perfis protegidos em JSON", "Save backup of notes and protected profiles in JSON", "Guarda copia de notas y perfiles protegidos en JSON")}">${t("Exportar Whitelist", "Export Whitelist", "Exportar Whitelist")}</button>
-                    <button class="wfm-btn" data-action="import-whitelist" type="button" title="${t("Restaura backup de notas e perfis protegidos de arquivo JSON", "Restore backup of notes and protected profiles from JSON file", "Restaura copia de notas y perfiles protegidos desde archivo JSON")}">${t("Importar Whitelist", "Import Whitelist", "Importar Whitelist")}</button>
+                    <button class="wfm-btn" data-action="export-csv" type="button" title="${t("Baixa planilha com os dados atuais", "Download spreadsheet with current data", "Descargar hoja de cálculo con datos actuales")}" disabled>${t("Exportar planilha (CSV)", "Export spreadsheet (CSV)", "Exportar hoja de cálculo (CSV)")}</button>
+                    <button class="wfm-btn" data-action="export-json" type="button" title="${t("Baixa um arquivo de dados com a lista completa e os números da análise", "Download a data file with the full list and check numbers", "Descarga un archivo de datos con la lista completa y los números del análisis")}" disabled>${t("Exportar dados (JSON)", "Export data (JSON)", "Exportar datos (JSON)")}</button>
+                    <button class="wfm-btn" data-action="export-whitelist" type="button" title="${t("Salva um arquivo com suas notas e perfis protegidos, para restaurar depois", "Save a file with your notes and protected profiles to restore later", "Guarda un archivo con tus notas y perfiles protegidos para restaurar después")}">${t("Salvar protegidos e notas", "Save protected & notes", "Guardar protegidos y notas")}</button>
+                    <button class="wfm-btn" data-action="import-whitelist" type="button" title="${t("Restaura suas notas e perfis protegidos a partir do arquivo salvo", "Restore your notes and protected profiles from the saved file", "Restaura tus notas y perfiles protegidos desde el archivo guardado")}">${t("Restaurar protegidos e notas", "Restore protected & notes", "Restaurar protegidos y notas")}</button>
                     <button class="wfm-btn" data-action="select-visible" type="button" title="${t("Marca todos os perfis visíveis na tela", "Select all visible profiles", "Marcar todos los perfiles visibles en pantalla")}" disabled>${t("Selecionar visíveis", "Select Visible", "Seleccionar visibles")}</button>
-                    <button class="wfm-btn" data-action="select-safe-batch" type="button" title="${t("Marca até 15 perfis elegíveis para remoção segura", "Select up to 15 eligible profiles for safe unfollow", "Marcar hasta 15 perfiles elegibles para unfollow seguro")}" disabled>${t("Lote seguro (15)", "Safe Batch (15)", "Lote seguro (15)")}</button>
+                    <button class="wfm-btn" data-action="select-safe-batch" type="button" title="${t("Marca até 15 perfis que podem ser removidos com segurança", "Select up to 15 profiles that are safe to remove", "Marca hasta 15 perfiles que se pueden eliminar con seguridad")}" disabled>${t("Lote seguro (15)", "Safe Batch (15)", "Lote seguro (15)")}</button>
                     <button class="wfm-btn" data-action="clear-selection" type="button" title="${t("Remove todas as marcações atuais", "Clear current selection", "Eliminar todas las selecciones actuales")}" disabled>${t("Limpar seleção", "Clear Selection", "Limpiar selección")}</button>
                     <button class="wfm-btn" data-action="bulk-protect" type="button" title="${t("Adiciona todos os perfis marcados à lista protegida", "Add all selected profiles to protected whitelist", "Añadir todos los perfiles seleccionados a la lista protegida")}" disabled>${t("Proteger Selecionados", "Protect Selected", "Proteger Seleccionados")}</button>
                     <button class="wfm-btn" data-action="bulk-unprotect" type="button" title="${t("Remove todos os perfis marcados da lista protegida", "Remove all selected profiles from protected whitelist", "Quitar todos los perfiles seleccionados de la lista protegida")}" disabled>${t("Desproteger Selecionados", "Unprotect Selected", "Desproteger Seleccionados")}</button>
-                    <button class="wfm-btn" data-action="open-insights" type="button" title="${t("Abre painel visual com métricas, taxa de reciprocidade e gráficos analíticos", "Open visual dashboard with metrics, reciprocity rate and charts", "Abrir panel visual con métricas, tasa de reciprocidad y gráficos")}">${t("📊 Métricas & Insights", "📊 Metrics & Insights", "📊 Métricas e Insights")}</button>
+                    <button class="wfm-btn" data-action="open-insights" type="button" title="${t("Abre um resumo visual: quantos seguem você de volta, tipos de conta e gráficos simples", "Open a visual summary: how many follow you back, account types and simple charts", "Abre un resumen visual: cuántos te siguen de vuelta, tipos de cuenta y gráficos simples")}">${t("📊 Resumo da conta", "📊 Account summary", "📊 Resumen de la cuenta")}</button>
                     <button class="wfm-btn" data-action="copy-usernames" type="button" title="${t("Copia todos os @usuários da lista", "Copy all @usernames from the list", "Copiar todos los @usuarios de la lista")}" disabled>${t("Copiar @usuários", "Copy @usernames", "Copiar @usuarios")}</button>
-                    <button class="wfm-btn" data-action="session-report" type="button" title="${t("Abre resumo da sessão atual de unfollow e simulação", "Open current unfollow/simulation session summary", "Abrir resumen de la sesión actual de unfollow y simulación")}">${t("Relatório da sessão", "Session report", "Informe de sesión")}</button>
-                    <button class="wfm-btn" data-action="session-reset" type="button" title="${t("Zera os contadores do relatório da sessão atual", "Reset current session report counters", "Reiniciar contadores del informe de sesión")}">${t("Resetar relatório", "Reset report", "Reiniciar informe")}</button>
-                    <button class="wfm-btn" data-action="schedule-scan" type="button" title="${t("Configurar monitoramento e varredura automática em background", "Configure automatic background monitoring and scan", "Configurar monitorización y escaneo automático en segundo plano")}">${t("⏰ Scan em Background...", "⏰ Background Auto-Scan...", "⏰ Scan en Segundo Plano...")}</button>
+                    <button class="wfm-btn" data-action="session-report" type="button" title="${t("Abre o resumo do que foi removido e testado nesta sessão", "Open a summary of what was removed and tested in this session", "Abre el resumen de lo eliminado y probado en esta sesión")}">${t("Relatório da sessão", "Session report", "Informe de sesión")}</button>
+                    <button class="wfm-btn" data-action="session-reset" type="button" title="${t("Zera os contadores do relatório da sessão atual", "Reset current session report counters", "Reiniciar contadores del informe de sesión")}">${t("Zerar relatório", "Clear report", "Borrar informe")}</button>
+                    <button class="wfm-btn" data-action="schedule-scan" type="button" title="${t("Configurar a análise automática que avisa quando alguém deixar de seguir você", "Set up the automatic check that alerts you when someone unfollows you", "Configurar el análisis automático que avisa cuando alguien deja de seguirte")}">${t("⏰ Aviso de seguidor perdido...", "⏰ Lost follower alerts...", "⏰ Aviso de seguidor perdido...")}</button>
                     <button class="wfm-btn" data-action="custom-pacing" type="button" title="${t("Configurar pausas e intervalos personalizados", "Configure custom delays and pauses", "Configurar pausas e intervalos personalizados")}">${t("Ajustar Ritmo...", "Custom Pacing...", "Ajustar Ritmo...")}</button>
-                    <button class="wfm-btn" data-action="retry-failed" type="button" title="${t("Tenta novamente os unfollows que falharam", "Retry failed unfollows", "Reintentar los unfollows que fallaron")}" data-tooltip-type="warn" disabled>${t("Reprocessar Falhas", "Retry Failed", "Reintentar Fallidos")}</button>
-                    <button class="wfm-btn wfm-btn-danger" data-action="unfollow-selected" type="button" title="${t("Executa unfollow em lote nos perfis marcados", "Run bulk unfollow on selected profiles", "Dejar de seguir en lote a los perfiles seleccionados")}" data-tooltip-type="danger" disabled>${t("Deixar de Seguir Selecionados", "Unfollow Selected", "Dejar de Seguir Selecionados")}</button>
+                    <button class="wfm-btn" data-action="retry-failed" type="button" title="${t("Tenta remover de novo os perfis que falharam antes", "Try removing again the profiles that failed before", "Intenta eliminar de nuevo los perfiles que fallaron antes")}" data-tooltip-type="warn" disabled>${t("Tentar de novo os que falharam", "Retry the ones that failed", "Reintentar los que fallaron")}</button>
+                    <button class="wfm-btn wfm-btn-danger" data-action="unfollow-selected" type="button" title="${t("Deixa de seguir todos os perfis marcados, um de cada vez e com pausas", "Unfollow all selected profiles, one at a time with pauses", "Deja de seguir a todos los perfiles marcados, uno por uno y con pausas")}" data-tooltip-type="danger" disabled>${t("Deixar de Seguir Selecionados", "Unfollow Selected", "Dejar de Seguir Selecionados")}</button>
                   </div>
                   <div class="wfm-quick-config">
                     <select class="wfm-select" data-filter="sort" title="${t("Escolhe a ordenação da lista", "Choose list ordering", "Elegir orden de la lista")}">
@@ -639,11 +639,11 @@
                       <option value="fast" title="${t("Mais rápido, maior risco de travas", "Faster, higher block risk", "Más rápido, mayor riesgo de bloqueos")}">${t("Velocidade: Rápido", "Speed: Fast", "Velocidad: Rápido")}</option>
                       <option value="custom" title="${t("Ritmo e pausas personalizados", "Custom delays and pauses", "Ritmo y pausas personalizados")}">${t("Velocidade: Personalizado", "Speed: Custom", "Velocidad: Personalizado")}</option>
                     </select>
-                    <label class="wfm-check" title="${t("Não executa unfollow real: apenas simula e registra no relatório", "No real unfollow: only simulate and log in report", "No deja de seguir realmente: solo simula y registra en el informe")}"><input type="checkbox" data-setting="dry-run" /> ${t("Modo simulação", "Simulation mode", "Modo simulación")}</label>
-                    <label class="wfm-check" title="${t("Quando ativo, bloqueia todos os unfollows", "When enabled, blocks all unfollows", "Cuando está activo, bloquea todas las acciones de unfollow")}"><input type="checkbox" data-setting="safe-mode" /> ${t("Modo seguro", "Safe mode", "Modo seguro")}</label>
-                    <label class="wfm-check" title="${t("Não deixa de seguir contas verificadas", "Do not unfollow verified accounts", "No dejar de seguir cuentas verificadas")}"><input type="checkbox" data-setting="block-verified" /> ${t("Bloquear verificados", "Block verified", "Bloquear verificados")}</label>
-                    <label class="wfm-check" title="${t("Não deixa de seguir contas privadas", "Do not unfollow private accounts", "No dejar de seguir cuentas privadas")}"><input type="checkbox" data-setting="block-private" /> ${t("Bloquear privados", "Block private", "Bloquear privados")}</label>
-                    <label class="wfm-check" title="${t("Não deixa de seguir perfis que possuem nota", "Do not unfollow profiles with note", "No deixar de seguir perfiles con nota")}"><input type="checkbox" data-setting="block-with-note" /> ${t("Bloquear com nota", "Block with note", "Bloquear con nota")}</label>
+                    <label class="wfm-check" title="${t("Não remove ninguém de verdade: só testa e mostra como ficaria", "Removes nobody for real: only tests and shows how it would look", "No elimina a nadie de verdad: solo prueba y muestra cómo quedaría")}"><input type="checkbox" data-setting="dry-run" /> ${t("Modo simulação", "Simulation mode", "Modo simulación")}</label>
+                    <label class="wfm-check" title="${t("Quando ativo, trava todas as remoções: nada é removido", "When on, locks all removals: nothing is removed", "Cuando está activo, bloquea todas las eliminaciones: no se elimina nada")}"><input type="checkbox" data-setting="safe-mode" /> ${t("Modo seguro", "Safe mode", "Modo seguro")}</label>
+                    <label class="wfm-check" title="${t("Não deixa de seguir contas verificadas", "Do not unfollow verified accounts", "No dejar de seguir cuentas verificadas")}"><input type="checkbox" data-setting="block-verified" /> ${t("Não remover verificados", "Never remove verified", "No eliminar verificados")}</label>
+                    <label class="wfm-check" title="${t("Não deixa de seguir contas privadas", "Do not unfollow private accounts", "No dejar de seguir cuentas privadas")}"><input type="checkbox" data-setting="block-private" /> ${t("Não remover privados", "Never remove private", "No eliminar privados")}</label>
+                    <label class="wfm-check" title="${t("Não deixa de seguir perfis que possuem nota", "Do not unfollow profiles with note", "No deixar de seguir perfiles con nota")}"><input type="checkbox" data-setting="block-with-note" /> ${t("Não remover quem tem nota", "Never remove noted profiles", "No eliminar perfiles con nota")}</label>
                   </div>
                 </div>
               </details>
@@ -675,10 +675,10 @@
             <div class="wfm-status-top">
               <div class="wfm-status-line" data-status="text">${t("Pronto para carregar.", "Ready to load.", "Listo para cargar.")}</div>
               <div class="wfm-risk-panel">
-                <span class="wfm-risk-pill is-low" data-risk-level title="${t("Nível estimado de risco de bloqueio por volume de unfollow", "Estimated block risk level by unfollow volume", "Nivel estimado de riesgo de bloqueo por volumen de unfollow")}" data-tooltip-type="warn">${t("Risco: Baixo", "Risk: Low", "Riesgo: Bajo")}</span>
+                <span class="wfm-risk-pill is-low" data-risk-level title="${t("Chance estimada de o Instagram bloquear a conta pelo ritmo de remoções", "Estimated chance of Instagram blocking the account at this removal pace", "Probabilidad estimada de que Instagram bloquee la cuenta a este ritmo de eliminaciones")}" data-tooltip-type="warn">${t("Risco: Baixo", "Risk: Low", "Riesgo: Bajo")}</span>
                 <span class="wfm-risk-count" data-risk-minute title="${t("Uso atual no limite por minuto", "Current usage against minute limit", "Uso actual respecto al límite por minuto")}" data-tooltip-type="warn">0/5 min</span>
                 <span class="wfm-risk-count" data-risk-hour title="${t("Uso atual no limite por hora", "Current usage against hour limit", "Uso actual respecto al límite por hora")}" data-tooltip-type="warn">0/60 ${t("hora", "hour", "hora")}</span>
-                <span class="wfm-risk-count" data-cooldown-counter hidden>Cooldown: 00:00</span>
+                <span class="wfm-risk-count" data-cooldown-counter hidden>Pausa: 00:00</span>
               </div>
             </div>
             <div class="wfm-risk-track" title="${t("Barra de aproximação de risco", "Risk approximation bar", "Barra de aproximación de riesgo")}"><div class="wfm-risk-fill" data-risk-bar></div></div>
@@ -732,7 +732,7 @@
     };
 
     if (refs.statFollowing) {
-      refs.statFollowing.textContent = state.viewerId ? "..." : t("Não logado", "Not logged in", "No autenticado");
+      refs.statFollowing.textContent = state.viewerId ? "..." : t("Sem login", "Signed out", "Sin sesión");
     }
 
     return refs;
@@ -951,8 +951,8 @@
         renderList();
         setStatus(
           state.settings.blacklistVerified
-            ? t("Bloqueio de verificados ativado.", "Verified block enabled.", "Bloqueo de verificados activado.")
-            : t("Bloqueio de verificados desativado.", "Verified block disabled.", "Bloqueo de verificados desactivado."),
+            ? t("Proteção ativada: contas verificadas não serão removidas.", "Protection on: verified accounts will not be removed.", "Protección activada: las cuentas verificadas no se eliminarán.")
+            : t("Proteção de verificados desativada.", "Verified protection off.", "Protección de verificados desactivada."),
           "ok"
         );
       }
@@ -963,8 +963,8 @@
         renderList();
         setStatus(
           state.settings.blacklistPrivate
-            ? t("Bloqueio de privados ativado.", "Private block enabled.", "Bloqueo de privados activado.")
-            : t("Bloqueio de privados desativado.", "Private block disabled.", "Bloqueo de privados desactivado."),
+            ? t("Proteção ativada: contas privadas não serão removidas.", "Protection on: private accounts will not be removed.", "Protección activada: las cuentas privadas no se eliminarán.")
+            : t("Proteção de privados desativada.", "Private protection off.", "Protección de privados desactivada."),
           "ok"
         );
       }
@@ -975,8 +975,8 @@
         renderList();
         setStatus(
           state.settings.blacklistWithNote
-            ? t("Bloqueio de perfis com nota ativado.", "Profiles-with-note block enabled.", "Bloqueo de perfiles con nota activado.")
-            : t("Bloqueio de perfis com nota desativado.", "Profiles-with-note block disabled.", "Bloqueo de perfiles con nota desactivado."),
+            ? t("Proteção ativada: perfis com nota não serão removidos.", "Protection on: profiles with a note will not be removed.", "Protección activada: los perfiles con nota no se eliminarán.")
+            : t("Proteção de perfis com nota desativada.", "Noted-profile protection off.", "Protección de perfiles con nota desactivada."),
           "ok"
         );
       }
@@ -1424,7 +1424,7 @@
     state.view.virtualEnabled = users.length > 1200;
 
     if (!state.users.length) {
-      ui.list.innerHTML = `<div class="wfm-empty">${t("Carregue os dados para visualizar os perfis.", "Load data to view profiles.", "Cargue los datos para visualizar los perfiles.")}</div>`;
+      ui.list.innerHTML = `<div class="wfm-empty">${t("Clique em Recarregar para analisar quem você segue.", "Click Reload to check who you follow.", "Haz clic en Recargar para analizar a quién sigues.")}</div>`;
       updateStats();
       updateActionButtons();
       return;
@@ -1563,9 +1563,9 @@
     const metaText = getUserMetaText(user.username);
     const tipActionText = canUnfollow
       ? (dryRunMode
-          ? t("Clique para simular o unfollow deste perfil", "Click to simulate unfollowing this profile", "Clic para simular dejar de seguir a este perfil")
+          ? t("Clique para testar sem remover de verdade", "Click to test without really removing", "Clic para probar sin eliminar de verdad")
           : t("Clique para deixar de seguir este perfil", "Click to unfollow this profile", "Clic para dejar de seguir a este perfil"))
-      : `${t("Unfollow indisponível", "Unfollow unavailable", "Dejar de seguir no disponible")}: ${escapeHTML(unavailableReason)}`;
+      : `${t("Remoção indisponível", "Unfollow unavailable", "Dejar de seguir no disponible")}: ${escapeHTML(unavailableReason)}`;
 
     const lostTimeStr = user.lostAt ? ` (${formatRelativeTime(user.lostAt)})` : "";
 
@@ -1589,12 +1589,12 @@
           ${state.lostFollowerIds.has(user.id) ? `<span class="wfm-tag wfm-tag-lost" title="${t("Este perfil deixou de seguir você", "This profile unfollowed you", "Este perfil dejó de seguirte")}">${t("Deixou de seguir", "Unfollowed", "Dejó de seguir")}${escapeHTML(lostTimeStr)}</span>` : ""}
           ${user.isVerified ? `<span class="wfm-tag" title="${t("Conta verificada pelo Instagram", "Instagram verified account", "Cuenta verificada por Instagram")}">${t("Verificado", "Verified", "Verificado")}</span>` : ""}
           ${user.isPrivate ? `<span class="wfm-tag" title="${t("Conta privada", "Private account", "Cuenta privada")}">${t("Privado", "Private", "Privado")}</span>` : ""}
-          ${isProtected ? `<span class="wfm-tag wfm-tag-protect" title="${t("Perfil protegido contra unfollow em lote", "Profile protected against bulk unfollow", "Perfil protegido contra unfollow en lote")}">${t("Protegido", "Protected", "Protegido")}</span>` : ""}
+          ${isProtected ? `<span class="wfm-tag wfm-tag-protect" title="${t("Perfil protegido: ele nunca entra na remoção em lote", "Protected profile: never included in bulk removal", "Perfil protegido: nunca entra en la eliminación en lote")}">${t("Protegido", "Protected", "Protegido")}</span>` : ""}
           ${note ? `<span class="wfm-tag wfm-tag-note">${t("Com nota", "With note", "Con nota")}</span>` : ""}
         </div>
 
         <div class="wfm-row-actions">
-          <button class="wfm-btn wfm-btn-mini" data-protect="${escapeHTML(user.id)}" type="button" title="${isProtected ? t("Remove proteção deste perfil", "Remove this profile protection", "Quitar protección de este perfil") : t("Protege este perfil contra unfollow", "Protect this profile against unfollow", "Proteger este perfil contra unfollow")}">${isProtected ? t("Desproteger", "Unprotect", "Desproteger") : t("Proteger", "Protect", "Proteger")}</button>
+          <button class="wfm-btn wfm-btn-mini" data-protect="${escapeHTML(user.id)}" type="button" title="${isProtected ? t("Remove proteção deste perfil", "Remove this profile protection", "Quitar protección de este perfil") : t("Protege este perfil para ele nunca ser removido", "Protect this profile so it is never removed", "Protege este perfil para que nunca se elimine")}">${isProtected ? t("Desproteger", "Unprotect", "Desproteger") : t("Proteger", "Protect", "Proteger")}</button>
           <button class="wfm-btn wfm-btn-mini" data-note="${escapeHTML(user.id)}" type="button" title="${t("Adiciona ou edita uma nota para este perfil", "Add or edit a note for this profile", "Añadir o editar una nota para este perfil")}">${note ? t("Editar nota", "Edit note", "Editar nota") : t("Adicionar nota", "Add note", "Añadir nota")}</button>
           <button
             class="wfm-btn wfm-btn-soft wfm-btn-alert${extraClass}"
@@ -1873,7 +1873,7 @@
 
   function mapSkipReasonToLabel(reason) {
     if (reason === "safe-mode") return t("Modo seguro", "Safe mode", "Modo seguro");
-    if (reason === "cooldown") return t("Cooldown ativo", "Cooldown active", "Cooldown activo");
+    if (reason === "cooldown") return t("Pausa de segurança ativa", "Safety pause active", "Pausa de seguridad activa");
     if (reason === "protected") return t("Protegido", "Protected", "Protegido");
     if (reason === "follows-back") return t("Te segue", "Follows you", "Te sigue");
     if (reason === "blacklist-verified") return t("Verificado", "Verified", "Verificado");
@@ -1884,15 +1884,15 @@
   }
 
   function mapSkipReasonToMessage(reason) {
-    if (reason === "safe-mode") return t("Modo seguro ativo: unfollow bloqueado.", "Safe mode enabled: unfollow blocked.", "Modo seguro activo: unfollow bloqueado.");
+    if (reason === "safe-mode") return t("Modo seguro ativo: nenhuma remoção será feita.", "Safe mode on: nothing will be removed.", "Modo seguro activo: no se eliminará nada.");
     if (reason === "cooldown") return t(`Limite de segurança: aguarde ${formatCooldown(getCooldownRemainingMs())} para novo unfollow.`, `Safety limit: wait ${formatCooldown(getCooldownRemainingMs())} for the next unfollow.`, `Límite de seguridad: espere ${formatCooldown(getCooldownRemainingMs())} para el siguiente unfollow.`);
-    if (reason === "protected") return t("Perfil protegido: unfollow bloqueado.", "Protected profile: unfollow blocked.", "Perfil protegido: unfollow bloqueado.");
+    if (reason === "protected") return t("Perfil protegido: ele não será removido.", "Protected profile: it will not be removed.", "Perfil protegido: no se eliminará.");
     if (reason === "follows-back") return t("Este perfil segue você. Ação bloqueada para evitar remoção indevida.", "This profile follows you. Action blocked to prevent accidental removal.", "Este perfil te sigue. Acción bloqueada para evitar eliminación accidental.");
     if (reason === "blacklist-verified") return t("Regra ativa: contas verificadas não são removidas.", "Rule active: verified accounts are not removed.", "Regla activa: las cuentas verificadas no se eliminan.");
     if (reason === "blacklist-private") return t("Regra ativa: contas privadas não são removidas.", "Rule active: private accounts are not removed.", "Regla activa: las cuentas privadas no se eliminan.");
     if (reason === "blacklist-with-note") return t("Regra ativa: perfis com nota não são removidos.", "Rule active: profiles with notes are not removed.", "Regla activa: los perfiles con nota no se eliminan.");
     if (reason === "already-removed") return t("Este perfil já foi removido nesta sessão.", "This profile was already removed in this session.", "Este perfil ya fue eliminado en esta sesión.");
-    return t("Perfil não elegível para unfollow.", "Profile not eligible for unfollow.", "Perfil no elegible para unfollow.");
+    return t("Este perfil não pode ser removido agora.", "This profile cannot be removed right now.", "Este perfil no puede eliminarse ahora.");
   }
 
   function registerSessionSkip(reason) {
@@ -1982,11 +1982,11 @@
       <div style="text-align:left;font-size:13px;line-height:1.55">
         <div style="margin-bottom:3px"><strong>${t("Tempo da sessão", "Session time", "Tiempo de la sesión")}:</strong> ${escapeHTML(elapsed)}</div>
         <div style="margin-bottom:3px"><strong>${t("Tentativas", "Attempts", "Intentos")}:</strong> ${state.session.attempted}</div>
-        <div style="margin-bottom:3px"><strong>${t("Sucessos reais", "Real successes", "Éxitos reales")}:</strong> ${state.session.success}</div>
+        <div style="margin-bottom:3px"><strong>${t("Removidos de verdade", "Actually removed", "Eliminados de verdad")}:</strong> ${state.session.success}</div>
         <div style="margin-bottom:3px"><strong>${t("Simulações", "Simulations", "Simulaciones")}:</strong> ${state.session.simulated}</div>
         <div style="margin-bottom:3px"><strong>${t("Falhas", "Failures", "Fallos")}:</strong> ${state.session.failed}</div>
-        <div style="margin-bottom:3px"><strong>feedback_required:</strong> ${state.session.feedbackErrors}</div>
-        <div style="margin-top:10px;font-weight:700">${t("Ignorados por regra", "Skipped by rule", "Omitidos por regla")}:</div>
+        <div style="margin-bottom:3px"><strong>${t("Bloqueios do Instagram", "Instagram blocks", "Bloqueos de Instagram")}:</strong> ${state.session.feedbackErrors}</div>
+        <div style="margin-top:10px;font-weight:700">${t("Não removidos por proteção", "Kept by protection rules", "No eliminados por protección")}:</div>
         <ul style="margin:4px 0 0 18px;padding:0">
           ${skipLines.map((line) => `<li style="margin-bottom:2px">${escapeHTML(line)}</li>`).join("")}
         </ul>
@@ -2016,7 +2016,7 @@
 
   async function resetSessionReportWithConfirm() {
     const confirmed = await showConfirmDialog({
-      title: t("Resetar relatório", "Reset report", "Reiniciar informe"),
+      title: t("Zerar relatório", "Clear report", "Borrar informe"),
       text: t("Deseja zerar todos os contadores da sessão atual?", "Do you want to reset all counters from the current session?", "¿Desea reiniciar todos los contadores de la sesión actual?"),
       icon: "warning",
       confirmText: t("Sim, resetar", "Yes, reset", "Sí, reiniciar"),
@@ -2115,13 +2115,13 @@
     if (info.type === "feedback") {
       setStatus(
         t(
-          `Instagram pediu verificação de atividade (feedback_required). Aguarde ${formatCooldown(
+          `O Instagram achou a atividade rápida demais e pausou as ações da conta. Aguarde ${formatCooldown(
             info.ms
           )} e evite novas ações por enquanto.`,
-          `Instagram requested activity verification (feedback_required). Wait ${formatCooldown(
+          `Instagram thought the activity was too fast and paused account actions. Wait ${formatCooldown(
             info.ms
           )} and avoid new actions for now.`,
-          `Instagram solicitó verificación de actividad (feedback_required). Espere ${formatCooldown(
+          `Instagram consideró la actividad demasiado rápida y pausó las acciones de la cuenta. Espere ${formatCooldown(
             info.ms
           )} y evite nuevas acciones por ahora.`
         ),
@@ -2146,7 +2146,7 @@
     if (active) {
       if (ui.cooldownCounter) {
         ui.cooldownCounter.hidden = false;
-        ui.cooldownCounter.textContent = `Cooldown: ${formatCountdownClock(info.ms)}`;
+        ui.cooldownCounter.textContent = `${t("Pausa", "Pause", "Pausa")}: ${formatCountdownClock(info.ms)}`;
         ui.cooldownCounter.setAttribute(
           "data-tooltip",
           t(`Tempo restante de bloqueio: ${formatCooldown(info.ms)}.`, `Remaining block time: ${formatCooldown(info.ms)}.`, `Tiempo restante de bloqueo: ${formatCooldown(info.ms)}.`)
@@ -2873,7 +2873,7 @@
 
   async function loadData() {
     if (!state.viewerId) {
-      setStatus(t("Login no Instagram não detectado nesta aba.", "Instagram login not detected in this tab.", "Inicio de sesión de Instagram no detectado en esta pestaña."), "error");
+      setStatus(t("Você não está logado no Instagram nesta aba. Entre na sua conta e tente de novo.", "You are not signed in to Instagram in this tab. Sign in and try again.", "No iniciaste sesión en Instagram en esta pestaña. Inicia sesión e inténtalo de nuevo."), "error");
       return;
     }
 
@@ -3165,12 +3165,12 @@
     });
 
     if (!targets.length) {
-      setStatus(t("Nenhum perfil válido para unfollow.", "No valid profiles for unfollow.", "Ningún perfil válido para unfollow."), "error");
+      setStatus(t("Nenhum perfil da seleção pode ser removido agora.", "No selected profile can be removed right now.", "Ningún perfil de la selección puede eliminarse ahora."), "error");
       return;
     }
 
     if (state.settings.safeMode && !state.settings.dryRun) {
-      setStatus(t("Modo seguro ativo: unfollow em lote bloqueado.", "Safe mode enabled: bulk unfollow blocked.", "Modo seguro activo: unfollow en lote bloqueado."), "error");
+      setStatus(t("Modo seguro ativo: a remoção em lote está travada.", "Safe mode enabled: bulk unfollow blocked.", "Modo seguro activo: unfollow en lote bloqueado."), "error");
       return;
     }
 
@@ -3187,7 +3187,7 @@
           : "";
 
     const confirmed = await showConfirmDialog({
-      title: t("Confirmar unfollow em lote", "Confirm bulk unfollow", "Confirmar unfollow en lote"),
+      title: t("Confirmar remoção em lote", "Confirm bulk unfollow", "Confirmar unfollow en lote"),
       text: t(
         `${riskPrefix}${state.settings.dryRun ? "Deseja simular " : "Deseja deixar de seguir "}${targets.length} perfil(is)?${skippedByRules ? ` (${skippedByRules} ignorado(s) por regras)` : ""} ${state.settings.dryRun ? "Nenhuma ação real será executada." : "Esta ação não pode ser desfeita."}`,
         `${riskPrefix}${state.settings.dryRun ? "Simulate " : "Unfollow "}${targets.length} profile(s)?${skippedByRules ? ` (${skippedByRules} skipped by rules)` : ""} ${state.settings.dryRun ? "No real action will be executed." : "This action cannot be undone."}`,
@@ -3208,7 +3208,7 @@
 
     for (let i = 0; i < targets.length; i += 1) {
       if (state.stopRequested) {
-        setStatus(t("Unfollow em lote interrompido.", "Bulk unfollow interrupted.", "Unfollow en lote interrumpido."), "error");
+        setStatus(t("Remoção em lote interrompida.", "Bulk unfollow interrupted.", "Unfollow en lote interrumpido."), "error");
         break;
       }
 
@@ -3460,7 +3460,7 @@
       textarea.select();
       document.execCommand("copy");
       textarea.remove();
-      setStatus(t("Lista de @usuários copiada (fallback).", "@usernames list copied (fallback).", "Lista de @usuarios copiada (alternativa)."), "ok");
+      setStatus(t("Lista de @usuários copiada.", "@usernames list copied.", "Lista de @usuarios copiada."), "ok");
     }
   }
 
@@ -3547,7 +3547,7 @@
         const json = JSON.parse(text);
 
         if (!json || typeof json !== "object") {
-          throw new Error(t("JSON inválido.", "Invalid JSON.", "JSON inválido."));
+          throw new Error(t("Arquivo inválido. Escolha o arquivo de protegidos e notas salvo pela extensão.", "Invalid file. Choose the protected & notes file saved by the extension.", "Archivo inválido. Elija el archivo de protegidos y notas guardado por la extensión."));
         }
 
         const rawProtected = json.protectedIds || (Array.isArray(json.protectedUsers) ? json.protectedUsers.map(u => u.id) : []);
@@ -3594,10 +3594,10 @@
       <div style="text-align:left;font-size:13px;line-height:1.5">
         <p style="margin:0 0 10px">${t("Ajuste os intervalos entre ações para equilibrar velocidade e segurança.", "Adjust intervals between actions to balance speed and safety.", "Ajuste los intervalos entre acciones para equilibrar velocidad y seguridad.")}</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-          <label style="font-size:12px"><strong>${t("Delay mín. unfollow (ms)", "Min unfollow delay (ms)", "Delay mín. unfollow (ms)")}:</strong>
+          <label style="font-size:12px"><strong>${t("Pausa mínima entre remoções (ms)", "Shortest pause between removals (ms)", "Pausa mínima entre eliminaciones (ms)")}:</strong>
             <input id="wfm-cfg-min-unfollow" class="wfm-input" type="number" value="${cd.minUnfollowDelay}" min="400" max="10000" style="width:100%;padding:6px;border-radius:6px;margin-top:2px;box-sizing:border-box" />
           </label>
-          <label style="font-size:12px"><strong>${t("Delay máx. unfollow (ms)", "Max unfollow delay (ms)", "Delay máx. unfollow (ms)")}:</strong>
+          <label style="font-size:12px"><strong>${t("Pausa máxima entre remoções (ms)", "Longest pause between removals (ms)", "Pausa máxima entre eliminaciones (ms)")}:</strong>
             <input id="wfm-cfg-max-unfollow" class="wfm-input" type="number" value="${cd.maxUnfollowDelay}" min="600" max="15000" style="width:100%;padding:6px;border-radius:6px;margin-top:2px;box-sizing:border-box" />
           </label>
         </div>
@@ -3729,20 +3729,20 @@
 
     const lastRunHtml = cfg.lastRun
       ? `<div class="wfm-sched-status-box">
-          <strong>${t("Último Scan em Background", "Last Background Scan", "Último Escaneo en Segundo Plano")}:</strong><br/>
+          <strong>${t("Última análise automática", "Last automatic check", "Último análisis automático")}:</strong><br/>
           ${t("Data", "Date", "Fecha")}: ${new Date(cfg.lastRun.timestamp).toLocaleString()}<br/>
           ${t("Status", "Status", "Estado")}: <span style="color:${cfg.lastRun.status === 'success' ? '#23A55A' : '#dc3545'}">${cfg.lastRun.status === 'success' ? t('Sucesso', 'Success', 'Éxito') : t('Falha: ' + (cfg.lastRun.error || 'Erro desconhecido'), 'Failed: ' + (cfg.lastRun.error || 'Unknown error'), 'Fallo: ' + (cfg.lastRun.error || 'Error desconocido'))}</span><br/>
           ${t("Perfis analisados", "Profiles analyzed", "Perfiles analizados")}: ${cfg.lastRun.totalProcessed || 0} | ${t("Novos perdidos", "New lost", "Nuevos perdidos")}: <strong>${cfg.lastRun.newLostCount || 0}</strong>
         </div>`
-      : `<div class="wfm-sched-status-box">${t("Nenhum scan em background executado ainda.", "No background scan executed yet.", "Ningún escaneo en segundo plano ejecutado aún.")}</div>`;
+      : `<div class="wfm-sched-status-box">${t("Nenhuma análise automática foi feita ainda.", "No automatic check has run yet.", "Aún no se hizo ningún análisis automático.")}</div>`;
 
     const promptHtml = `
       <div style="text-align:left;font-size:13px;line-height:1.5">
-        <p style="margin:0 0 12px">${t("Monitore automaticamente quem deixou de te seguir sem precisar abrir o Instagram.", "Automatically track unfollowers in the background without keeping Instagram open.", "Monitorea automáticamente quién te dejó de seguir sin necesidad de abrir Instagram.")}</p>
+        <p style="margin:0 0 12px">${t("A extensão confere sua lista de tempos em tempos e avisa quem deixou de seguir você, mesmo sem abrir o Instagram. Para funcionar, o navegador precisa estar aberto.", "The extension checks your list from time to time and alerts you who unfollowed you, even without opening Instagram. Your browser needs to be open for it to run.", "La extensión revisa tu lista de vez en cuando y avisa quién dejó de seguirte, incluso sin abrir Instagram. El navegador debe estar abierto para funcionar.")}</p>
 
         <label class="wfm-check" style="margin-bottom:12px;display:flex;align-items:center;padding:8px 10px;border-radius:8px">
           <input type="checkbox" id="wfm-sched-enabled" ${cfg.enabled ? "checked" : ""} />
-          <strong style="margin-left:4px">${t("Ativar monitoramento automático em segundo plano", "Enable automatic background monitoring", "Activar monitorización automática en segundo plano")}</strong>
+          <strong style="margin-left:4px">${t("Ativar a análise automática", "Turn on automatic checks", "Activar el análisis automático")}</strong>
         </label>
 
         <div class="wfm-sched-grid">
@@ -3757,7 +3757,7 @@
           </div>
 
           <div id="wfm-sched-interval-wrap" style="${cfg.frequencyType === 'interval' ? '' : 'display:none'}">
-            <label style="font-size:12px"><strong>${t("Intervalo entre scans", "Interval between scans", "Intervalo entre escaneos")}:</strong>
+            <label style="font-size:12px"><strong>${t("Intervalo entre análises", "Time between checks", "Intervalo entre análisis")}:</strong>
               <select id="wfm-sched-interval" class="wfm-select" style="width:100%;margin-top:4px">
                 <option value="1"${cfg.intervalHours === 1 ? " selected" : ""}>1 ${t("hora", "hour", "hora")}</option>
                 <option value="2"${cfg.intervalHours === 2 ? " selected" : ""}>2 ${t("horas", "hours", "horas")}</option>
@@ -3770,7 +3770,7 @@
           </div>
 
           <div id="wfm-sched-time-wrap" style="${cfg.frequencyType !== 'interval' ? '' : 'display:none'}">
-            <label style="font-size:12px"><strong>${t("Horário do scan", "Scan time", "Hora del escaneo")}:</strong>
+            <label style="font-size:12px"><strong>${t("Horário da análise", "Check time", "Hora del análisis")}:</strong>
               <input id="wfm-sched-time" class="wfm-input" type="time" value="${cfg.dailyTime || '09:00'}" style="width:100%;margin-top:4px;padding:4px 8px;box-sizing:border-box" />
             </label>
           </div>
@@ -3801,13 +3801,13 @@
         </div>
 
         <div style="margin-top:12px;text-align:right">
-          <button type="button" id="wfm-sched-test-btn" class="wfm-btn wfm-btn-mini" style="font-size:11px">${t("⚡ Testar Scan em Background Agora", "⚡ Test Background Scan Now", "⚡ Probar Escaneo en Segundo Plano Ahora")}</button>
+          <button type="button" id="wfm-sched-test-btn" class="wfm-btn wfm-btn-mini" style="font-size:11px">${t("⚡ Fazer uma análise automática agora", "⚡ Run an automatic check now", "⚡ Hacer un análisis automático ahora")}</button>
         </div>
       </div>
     `;
 
     const result = await showFallbackDialog({
-      title: t("⏰ Monitoramento em Background", "⏰ Background Auto-Scan", "⏰ Escaneo en Segundo Plano"),
+      title: t("⏰ Aviso de seguidor perdido", "⏰ Lost follower alerts", "⏰ Aviso de seguidor perdido"),
       html: promptHtml,
       showCancel: true,
       confirmText: t("Salvar Agendamento", "Save Schedule", "Guardar Programación"),
@@ -3842,13 +3842,13 @@
         if (testBtn) {
           testBtn.addEventListener("click", async () => {
             testBtn.disabled = true;
-            testBtn.textContent = t("⏳ Executando scan...", "⏳ Running scan...", "⏳ Ejecutando escaneo...");
+            testBtn.textContent = t("⏳ Analisando sua lista...", "⏳ Checking your list...", "⏳ Analizando tu lista...");
 
             if (progressWrap) {
               progressWrap.style.display = "block";
             }
             if (progressText) {
-              progressText.textContent = t("⏳ Iniciando varredura silenciosa...", "⏳ Starting background scan...", "⏳ Iniciando escaneo en segundo plano...");
+              progressText.textContent = t("⏳ Começando a análise automática...", "⏳ Starting the automatic check...", "⏳ Comenzando el análisis automático...");
             }
             if (progressBar) {
               progressBar.style.width = "15%";
@@ -3905,7 +3905,7 @@
                 if (statusContainer && lr.timestamp) {
                   statusContainer.innerHTML = `
                     <div class="wfm-sched-status-box">
-                      <strong>${t("Último Scan em Background", "Last Background Scan", "Último Escaneo en Segundo Plano")}:</strong><br/>
+                      <strong>${t("Última análise automática", "Last automatic check", "Último análisis automático")}:</strong><br/>
                       ${t("Data", "Date", "Fecha")}: ${new Date(lr.timestamp).toLocaleString()}<br/>
                       ${t("Status", "Status", "Estado")}: <span style="color:#23A55A">${t("Sucesso", "Success", "Éxito")}</span><br/>
                       ${t("Perfis analisados", "Profiles analyzed", "Perfiles analizados")}: ${total} | ${t("Novos perdidos", "New lost", "Nuevos perdidos")}: <strong>${lost}</strong>
@@ -3913,16 +3913,16 @@
                   `;
                 }
 
-                setStatus(t("Scan em background executado com sucesso!", "Background scan executed successfully!", "¡Escaneo en segundo plano ejecutado con éxito!"), "ok");
-                testBtn.textContent = t("✓ Scan Concluído", "✓ Scan Done", "✓ Escaneo Concluido");
+                setStatus(t("Análise automática concluída!", "Automatic check finished!", "¡Análisis automático concluido!"), "ok");
+                testBtn.textContent = t("✓ Análise concluída", "✓ Check done", "✓ Análisis concluido");
               } else {
                 if (timerInterval) clearInterval(timerInterval);
                 chrome.runtime.onMessage.removeListener(onProgressMessage);
                 const errMsg = res && res.error ? res.error : "Erro no processamento";
                 if (progressText) progressText.textContent = `❌ ${errMsg}`;
                 if (progressBar) progressBar.style.background = "#dc3545";
-                setStatus(t(`Falha ao executar scan (${errMsg}).`, `Failed to run background scan (${errMsg}).`, `Fallo al ejecutar escaneo (${errMsg}).`), "error");
-                testBtn.textContent = t("Erro no Scan", "Scan Error", "Error en Escaneo");
+                setStatus(t(`A análise automática falhou (${errMsg}). Confira se você está logado no Instagram e tente de novo.`, `The automatic check failed (${errMsg}). Make sure you are signed in to Instagram and try again.`, `El análisis automático falló (${errMsg}). Comprueba que iniciaste sesión en Instagram e inténtalo de nuevo.`), "error");
+                testBtn.textContent = t("Erro na análise", "Check error", "Error en el análisis");
               }
             } catch (err) {
               if (timerInterval) clearInterval(timerInterval);
@@ -3930,13 +3930,13 @@
               const errMsg = String(err.message || err);
               if (progressText) progressText.textContent = `❌ ${errMsg}`;
               if (progressBar) progressBar.style.background = "#dc3545";
-              setStatus(t(`Erro ao solicitar scan (${errMsg}).`, `Error requesting scan (${errMsg}).`, `Error al solicitar escaneo (${errMsg}).`), "error");
-              testBtn.textContent = t("Erro no Scan", "Scan Error", "Error en Escaneo");
+              setStatus(t(`Não consegui começar a análise (${errMsg}). Tente de novo em alguns segundos.`, `Could not start the check (${errMsg}). Try again in a few seconds.`, `No pude comenzar el análisis (${errMsg}). Inténtalo de nuevo en unos segundos.`), "error");
+              testBtn.textContent = t("Erro na análise", "Check error", "Error en el análisis");
             }
 
             window.setTimeout(() => {
               testBtn.disabled = false;
-              testBtn.textContent = t("⚡ Testar Scan em Background Agora", "⚡ Test Background Scan Now", "⚡ Probar Escaneo en Segundo Plano Ahora");
+              testBtn.textContent = t("⚡ Fazer uma análise automática agora", "⚡ Run an automatic check now", "⚡ Hacer un análisis automático ahora");
             }, 4000);
           });
         }
@@ -3969,8 +3969,8 @@
         await sendBackgroundMessage({ action: "save-schedule-config", config: result });
         setStatus(
           result.enabled
-            ? t("Agendamento em background ativado com sucesso!", "Background scheduling enabled successfully!", "¡Programación en segundo plano activada con éxito!")
-            : t("Agendamento em background desativado.", "Background scheduling disabled.", "Programación en segundo plano desactivada."),
+            ? t("Análise automática ativada! Você será avisado quando alguém deixar de seguir você.", "Automatic checks on! You will be alerted when someone unfollows you.", "¡Análisis automático activado! Te avisaremos cuando alguien deje de seguirte.")
+            : t("Análise automática desativada.", "Automatic checks off.", "Análisis automático desactivado."),
           "ok"
         );
       } catch (err) {
@@ -3982,7 +3982,7 @@
   function showInsightsModal() {
     const total = state.users.length;
     if (!total) {
-      setStatus(t("Carregue os dados primeiro para ver os insights.", "Load data first to view insights.", "Cargue los datos primero para ver los insights."), "warn");
+      setStatus(t("Faça a análise primeiro para ver o resumo da conta.", "Run the check first to see your account summary.", "Haz el análisis primero para ver el resumen de tu cuenta."), "warn");
       return;
     }
 
@@ -3998,16 +3998,16 @@
     const noPicCount = state.users.filter((u) => isDefaultAvatar(u.profilePic)).length;
 
     let healthClass = "is-high";
-    let healthTitle = t("Reciprocidade Excelente", "Excellent Reciprocity", "Excelente Reciprocidad");
+    let healthTitle = t("Quase todos seguem você de volta", "Almost everyone follows you back", "Casi todos te siguen de vuelta");
     let healthDesc = t("A maior parte das pessoas que você segue também te segue de volta.", "Most people you follow also follow you back.", "La mayoría de las personas que sigues também te siguen de vuelta.");
 
     if (mutualRatio < 45) {
       healthClass = "is-low";
-      healthTitle = t("Baixa Reciprocidade", "Low Reciprocity", "Baja Reciprocidad");
+      healthTitle = t("Poucos seguem você de volta", "Few people follow you back", "Pocos te siguen de vuelta");
       healthDesc = t("Muitos perfis não te seguem de volta. Uma limpeza pode otimizar seu feed.", "Many profiles don't follow you back. Cleaning up can optimize your feed.", "Muchos perfiles no te siguen de vuelta. Una limpieza puede optimizar tu feed.");
     } else if (mutualRatio < 70) {
       healthClass = "is-medium";
-      healthTitle = t("Reciprocidade Moderada", "Moderate Reciprocity", "Reciprocidad Moderada");
+      healthTitle = t("Metade segue você de volta", "About half follow you back", "La mitad te sigue de vuelta");
       healthDesc = t("Bom equilíbrio entre amigos mútuos e perfis que você apenas acompanha.", "Good balance between mutual friends and profiles you just follow.", "Buen equilibrio entre amigos mutuos y perfiles que solo sigues.");
     }
 
@@ -4025,7 +4025,7 @@
     backdrop.innerHTML = `
       <div class="wfm-insights-box">
         <div class="wfm-insights-head">
-          <h2>📊 ${t("Métricas & Insights da Conta", "Account Metrics & Insights", "Métricas e Insights de la Cuenta")}</h2>
+          <h2>📊 ${t("Resumo da sua conta", "Your account summary", "Resumen de tu cuenta")}</h2>
           <button class="wfm-close" type="button" data-insights-close>x</button>
         </div>
         <div class="wfm-insights-body">
@@ -4144,7 +4144,7 @@
           defaultAvatarAccountsCount: noPicCount,
         };
         downloadText("who-follows-me-insights.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-        setStatus(t("Resumo de insights exportado com sucesso.", "Insights summary exported successfully.", "Resumen de insights exportado con éxito."), "ok");
+        setStatus(t("Resumo da conta exportado com sucesso.", "Account summary exported successfully.", "Resumen de la cuenta exportado con éxito."), "ok");
       }
     });
 
