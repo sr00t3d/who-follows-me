@@ -163,6 +163,7 @@
     stopRequested: false,
     pageCount: 0,
     totalFollowing: 0,
+    dataSource: "live",
     stats: {
       totalNonFollowers: 0,
       visible: 0,
@@ -606,6 +607,7 @@
                     <button class="wfm-btn" data-action="export-json" type="button" title="${t("Baixa um arquivo de dados com a lista completa e os números da análise", "Download a data file with the full list and check numbers", "Descarga un archivo de datos con la lista completa y los números del análisis")}" disabled>${t("Exportar dados (JSON)", "Export data (JSON)", "Exportar datos (JSON)")}</button>
                     <button class="wfm-btn" data-action="export-whitelist" type="button" title="${t("Salva um arquivo com suas notas e perfis protegidos, para restaurar depois", "Save a file with your notes and protected profiles to restore later", "Guarda un archivo con tus notas y perfiles protegidos para restaurar después")}">${t("Salvar protegidos e notas", "Save protected & notes", "Guardar protegidos y notas")}</button>
                     <button class="wfm-btn" data-action="import-whitelist" type="button" title="${t("Restaura suas notas e perfis protegidos a partir do arquivo salvo", "Restore your notes and protected profiles from the saved file", "Restaura tus notas y perfiles protegidos desde el archivo guardado")}">${t("Restaurar protegidos e notas", "Restore protected & notes", "Restaurar protegidos y notas")}</button>
+                    <button class="wfm-btn" data-action="import-instagram-file" type="button" title="${t("Analisa o arquivo oficial Baixar suas informações do Instagram, sem fazer nenhuma requisição à sua conta", "Check the official Instagram Download your information file, without any request to your account", "Analiza el archivo oficial Descargar tu información de Instagram, sin ninguna solicitud a tu cuenta")}">${t("Importar arquivo do Instagram", "Import Instagram file", "Importar archivo de Instagram")}</button>
                     <button class="wfm-btn" data-action="select-visible" type="button" title="${t("Marca todos os perfis visíveis na tela", "Select all visible profiles", "Marcar todos los perfiles visibles en pantalla")}" disabled>${t("Selecionar visíveis", "Select Visible", "Seleccionar visibles")}</button>
                     <button class="wfm-btn" data-action="select-safe-batch" type="button" title="${t("Marca até 15 perfis que podem ser removidos com segurança", "Select up to 15 profiles that are safe to remove", "Marca hasta 15 perfiles que se pueden eliminar con seguridad")}" disabled>${t("Lote seguro (15)", "Safe Batch (15)", "Lote seguro (15)")}</button>
                     <button class="wfm-btn" data-action="clear-selection" type="button" title="${t("Remove todas as marcações atuais", "Clear current selection", "Eliminar todas las selecciones actuales")}" disabled>${t("Limpar seleção", "Clear Selection", "Limpiar selección")}</button>
@@ -2015,6 +2017,7 @@
   }
 
   function mapSkipReasonToMessage(reason) {
+    if (reason === "file-mode") return t("Modo arquivo: esta análise não remove ninguém. Para remover, clique em Recarregar e use a conta aberta.", "File mode: this check removes nobody. To remove, click Reload and use the signed-in account.", "Modo archivo: este análisis no elimina a nadie. Para eliminar, haz clic en Recargar y usa la cuenta abierta.");
     if (reason === "safe-mode") return t("Modo seguro ativo: nenhuma remoção será feita.", "Safe mode on: nothing will be removed.", "Modo seguro activo: no se eliminará nada.");
     if (reason === "cooldown") return t(`Limite de segurança: aguarde ${formatCooldown(getCooldownRemainingMs())} para novo unfollow.`, `Safety limit: wait ${formatCooldown(getCooldownRemainingMs())} for the next unfollow.`, `Límite de seguridad: espere ${formatCooldown(getCooldownRemainingMs())} para el siguiente unfollow.`);
     if (reason === "protected") return t("Perfil protegido: ele não será removido.", "Protected profile: it will not be removed.", "Perfil protegido: no se eliminará.");
@@ -2059,6 +2062,9 @@
 
     if (!user) {
       return { ok: false, reason: "unknown" };
+    }
+    if (state.dataSource === "file") {
+      return { ok: false, reason: "file-mode" };
     }
     if (includeAlreadyRemoved && state.unfollowed.has(user.id)) {
       return { ok: false, reason: "already-removed" };
@@ -3013,6 +3019,7 @@
     }
 
     state.loading = true;
+    state.dataSource = "live";
     state.stopRequested = false;
     state.users = [];
     state.userIndex = {};
@@ -3657,12 +3664,178 @@
     );
     setStatus(
       t(
-        `Whitelist exportada (${state.protectedIds.size} protegidos, ${Object.keys(state.notes).length} notas).`,
-        `Whitelist exported (${state.protectedIds.size} protected, ${Object.keys(state.notes).length} notes).`,
-        `Whitelist exportada (${state.protectedIds.size} protegidos, ${Object.keys(state.notes).length} notas).`
+        `Protegidos e notas salvos (${state.protectedIds.size} protegidos, ${Object.keys(state.notes).length} notas).`,
+        `Protected profiles and notes saved (${state.protectedIds.size} protected, ${Object.keys(state.notes).length} notes).`,
+        `Protegidos e notas salvos (${state.protectedIds.size} protegidos, ${Object.keys(state.notes).length} notas).`
       ),
       "ok"
     );
+  }
+
+
+  // Importação do arquivo oficial "Baixar suas informações" do Instagram.
+  // Tudo é lido localmente: nenhuma requisição é feita à conta neste modo.
+  function usernamesFromInstagramEntries(entries) {
+    const names = [];
+    const seen = new Set();
+    (Array.isArray(entries) ? entries : []).forEach((entry) => {
+      if (!entry || typeof entry !== "object") return;
+      let name = "";
+      const list = Array.isArray(entry.string_list_data) ? entry.string_list_data : [];
+      for (const item of list) {
+        if (item && typeof item.value === "string" && item.value.trim()) {
+          name = item.value.trim();
+          break;
+        }
+        if (item && typeof item.href === "string") {
+          const m = item.href.match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/);
+          if (m) { name = m[1]; break; }
+        }
+      }
+      if (!name && typeof entry.title === "string") name = entry.title.trim();
+      name = name.replace(/^@/, "").toLowerCase();
+      if (name && /^[a-z0-9._]+$/.test(name) && !seen.has(name)) {
+        seen.add(name);
+        names.push(name);
+      }
+    });
+    return names;
+  }
+
+  function parseInstagramDataJson(parsed) {
+    if (Array.isArray(parsed)) {
+      return { kind: "followers", usernames: usernamesFromInstagramEntries(parsed) };
+    }
+    if (parsed && typeof parsed === "object") {
+      if (Array.isArray(parsed.relationships_following)) {
+        return { kind: "following", usernames: usernamesFromInstagramEntries(parsed.relationships_following) };
+      }
+      if (Array.isArray(parsed.relationships_followers)) {
+        return { kind: "followers", usernames: usernamesFromInstagramEntries(parsed.relationships_followers) };
+      }
+    }
+    return null;
+  }
+
+  async function readZipTextEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= 0 && i >= bytes.length - 66000; i -= 1) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("zip");
+    const count = view.getUint16(eocd + 10, true);
+    let offset = view.getUint32(eocd + 16, true);
+    const decoder = new TextDecoder();
+    const entries = [];
+    for (let n = 0; n < count; n += 1) {
+      if (view.getUint32(offset, true) !== 0x02014b50) break;
+      const method = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const nameLen = view.getUint16(offset + 28, true);
+      const extraLen = view.getUint16(offset + 30, true);
+      const commentLen = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+      offset += 46 + nameLen + extraLen + commentLen;
+      if (!/\.json$/i.test(name)) continue;
+      if (view.getUint32(localOffset, true) !== 0x04034b50) continue;
+      const localNameLen = view.getUint16(localOffset + 26, true);
+      const localExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLen + localExtraLen;
+      const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+      let text = "";
+      if (method === 0) {
+        text = decoder.decode(compressed);
+      } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        text = await new Response(stream).text();
+      } else {
+        continue;
+      }
+      entries.push({ name, text });
+    }
+    return entries;
+  }
+
+  function buildUsersFromInstagramFile(followingNames, followerNames) {
+    const followerSet = new Set(followerNames);
+    return followingNames.map((username) => ({
+      id: `file:${username}`,
+      username,
+      fullName: "",
+      profilePic: "",
+      isPrivate: false,
+      isVerified: false,
+      followsViewer: followerSet.has(username),
+    }));
+  }
+
+  function importInstagramFile() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = ".zip,.json,application/zip,application/json";
+
+    input.addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      try {
+        setStatus(t("Lendo o arquivo do Instagram no seu computador...", "Reading the Instagram file on your computer...", "Leyendo el archivo de Instagram en tu computadora..."));
+        const texts = [];
+        for (const file of files) {
+          if (/\.zip$/i.test(file.name)) {
+            const entries = await readZipTextEntries(await file.arrayBuffer());
+            entries.forEach((e) => texts.push(e));
+          } else {
+            texts.push({ name: file.name, text: await file.text() });
+          }
+        }
+        let following = null;
+        let followers = null;
+        for (const item of texts) {
+          let parsed = null;
+          try { parsed = JSON.parse(item.text); } catch (_) { continue; }
+          const result = parseInstagramDataJson(parsed);
+          if (!result || !result.usernames.length) continue;
+          const lower = item.name.toLowerCase().split("/").pop();
+          if (lower.includes("following") && !lower.includes("followers")) {
+            following = result.usernames;
+          } else if (lower.includes("followers")) {
+            followers = (followers || []).concat(result.usernames);
+          } else if (result.kind === "following") {
+            following = result.usernames;
+          } else {
+            followers = (followers || []).concat(result.usernames);
+          }
+        }
+        if (!following || !followers) {
+          throw new Error(t(
+            "Não encontrei as listas de seguidores e seguindo nesse arquivo. No Instagram, peça Baixar suas informações em formato JSON e envie o ZIP completo aqui.",
+            "I could not find the followers and following lists in that file. On Instagram, request Download your information in JSON format and send the full ZIP here.",
+            "No encontré las listas de seguidores y seguidos en ese archivo. En Instagram, pide Descargar tu información en formato JSON y envía el ZIP completo aquí."
+          ));
+        }
+        state.dataSource = "file";
+        state.users = buildUsersFromInstagramFile(following, Array.from(new Set(followers)));
+        state.totalFollowing = state.users.length;
+        state.selected.clear();
+        rebuildUserIndex();
+        computeStats();
+        renderList({ resetScroll: true });
+        setProgress(1);
+        setStatus(t(
+          `Arquivo analisado sem tocar na sua conta: ${state.stats.totalNonFollowers} de ${state.users.length} perfis não seguem você de volta. Neste modo ninguém é removido.`,
+          `File checked without touching your account: ${state.stats.totalNonFollowers} of ${state.users.length} profiles do not follow you back. In this mode nobody is removed.`,
+          `Archivo analizado sin tocar tu cuenta: ${state.stats.totalNonFollowers} de ${state.users.length} perfiles no te siguen de vuelta. En este modo no se elimina a nadie.`
+        ), "ok");
+      } catch (error) {
+        setStatus(String(error && error.message ? error.message : error), "error");
+      }
+    });
+
+    input.click();
   }
 
   function importWhitelist() {
@@ -4291,6 +4464,11 @@
 
     if (action === "export-whitelist") {
       exportWhitelist();
+      return;
+    }
+
+    if (action === "import-instagram-file") {
+      importInstagramFile();
       return;
     }
 
