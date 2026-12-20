@@ -832,6 +832,19 @@
   }
 
   function wireEvents(refs) {
+    refs.overlay.addEventListener(
+      "error",
+      (event) => {
+        const img = event.target;
+        if (img && img.tagName === "IMG" && img.closest(".wfm-row-profile")) {
+          const fallback = document.createElement("span");
+          fallback.className = "wfm-avatar-fallback";
+          fallback.textContent = img.dataset.initial || "?";
+          img.replaceWith(fallback);
+        }
+      },
+      true
+    );
     refs.overlay.addEventListener("click", (event) => {
       hideFloatTooltip();
 
@@ -1790,7 +1803,7 @@
         </label>
 
         <a href="https://www.instagram.com/${encodeURIComponent(user.username)}/" target="_blank" rel="noopener noreferrer" class="wfm-row-profile">
-          <img src="${escapeHTML(safeProfilePicUrl(user.profilePic))}" alt="${escapeHTML(user.username)}" loading="lazy" />
+          <img src="${escapeHTML(safeProfilePicUrl(user.profilePic))}" alt="" data-initial="${escapeHTML((user.username || "?").charAt(0).toUpperCase())}" loading="lazy" />
           <span>
             <strong>@${escapeHTML(user.username)}</strong>
             <small>${escapeHTML(user.fullName || t("Sem nome", "No name", "Sin nombre"))}</small>

@@ -781,6 +781,21 @@
   border: 1px solid #e4ebf4;
 }
 
+#wfm-overlay .wfm-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 999px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 18px;
+  border: 1px solid #bfdbfe;
+}
+
 #wfm-overlay .wfm-row-profile span {
   min-width: 0;
   display: flex;
