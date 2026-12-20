@@ -5,7 +5,8 @@
   "main": "background.js",
   "scripts": {
     "check": "node --check background.js && node --check contentScript.js",
-    "build:zip": "node build-zip.js"
+    "build:zip": "node build-zip.js",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "keywords": [
     "instagram",

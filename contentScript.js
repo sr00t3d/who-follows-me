@@ -631,6 +631,7 @@
                     <button class="wfm-btn" data-action="bulk-unprotect" type="button" title="${t("Remove todos os perfis marcados da lista protegida", "Remove all selected profiles from protected whitelist", "Quitar todos los perfiles seleccionados de la lista protegida")}" disabled>${t("Desproteger Selecionados", "Unprotect Selected", "Desproteger Seleccionados")}</button>
                     <button class="wfm-btn" data-action="open-insights" type="button" title="${t("Abre um resumo visual: quantos seguem você de volta, tipos de conta e gráficos simples", "Open a visual summary: how many follow you back, account types and simple charts", "Abre un resumen visual: cuántos te siguen de vuelta, tipos de cuenta y gráficos simples")}">${t("📊 Resumo da conta", "📊 Account summary", "📊 Resumen de la cuenta")}</button>
                     <button class="wfm-btn" data-action="copy-usernames" type="button" title="${t("Copia todos os @usuários da lista", "Copy all @usernames from the list", "Copiar todos los @usuarios de la lista")}" disabled>${t("Copiar @usuários", "Copy @usernames", "Copiar @usuarios")}</button>
+                    <button class="wfm-btn" data-action="copy-diagnostic" type="button" title="${t("Copia um resumo técnico sem nenhum nome de perfil, para colar ao pedir ajuda", "Copy a technical summary with no profile names, to paste when asking for help", "Copia un resumen técnico sin nombres de perfiles, para pegar al pedir ayuda")}">${t("Copiar diagnóstico", "Copy diagnostic", "Copiar diagnóstico")}</button>
                     <button class="wfm-btn" data-action="session-report" type="button" title="${t("Abre o resumo do que foi removido e testado nesta sessão", "Open a summary of what was removed and tested in this session", "Abre el resumen de lo eliminado y probado en esta sesión")}">${t("Relatório da sessão", "Session report", "Informe de sesión")}</button>
                     <button class="wfm-btn" data-action="session-reset" type="button" title="${t("Zera os contadores do relatório da sessão atual", "Reset current session report counters", "Reiniciar contadores del informe de sesión")}">${t("Zerar relatório", "Clear report", "Borrar informe")}</button>
                     <button class="wfm-btn" data-action="schedule-scan" type="button" title="${t("Configurar a análise automática que avisa quando alguém deixar de seguir você", "Set up the automatic check that alerts you when someone unfollows you", "Configurar el análisis automático que avisa cuando alguien deja de seguirte")}">${t("⏰ Aviso de seguidor perdido...", "⏰ Lost follower alerts...", "⏰ Aviso de seguidor perdido...")}</button>
@@ -3846,6 +3847,41 @@
     }));
   }
 
+
+  async function copyDiagnostic() {
+    const statusEl = ui && ui.overlay ? ui.overlay.querySelector('[data-status="text"]') : null;
+    const lines = [
+      "Who Follows Me? diagnostic",
+      `version: ${APP_VERSION}`,
+      `language: ${getCurrentLang()}`,
+      `dataSource: ${state.dataSource}`,
+      `profilesLoaded: ${state.users.length}`,
+      `nonFollowers: ${state.stats.totalNonFollowers}`,
+      `protected: ${state.protectedIds.size}`,
+      `safeMode: ${Boolean(state.settings.safeMode)}`,
+      `speed: ${state.settings.speed}`,
+      `lastStatus: ${statusEl ? statusEl.textContent.trim() : ""}`,
+      `browser: ${navigator.userAgent}`,
+      `generatedAt: ${new Date().toISOString()}`,
+    ];
+    const text = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    setStatus(t(
+      "Diagnóstico copiado, sem nenhum nome de perfil. Cole ao pedir ajuda.",
+      "Diagnostic copied, with no profile names. Paste it when asking for help.",
+      "Diagnóstico copiado, sin nombres de perfiles. Pégalo al pedir ayuda."
+    ), "ok");
+  }
+
   function importInstagramFile() {
     const input = document.createElement("input");
     input.type = "file";
@@ -4538,6 +4574,11 @@
 
     if (action === "export-whitelist") {
       exportWhitelist();
+      return;
+    }
+
+    if (action === "copy-diagnostic") {
+      copyDiagnostic();
       return;
     }
 
