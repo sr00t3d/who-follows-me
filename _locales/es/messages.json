@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "message": "Who Follows Me? Instagram - Quién No Te Sigue | Unfollowers",
+    "description": "Nombre de la extensión en la Chrome Web Store"
+  },
+  "appDesc": {
+    "message": "Quién no te sigue en Instagram, gratis y sin límite: dejar de seguir en masa, exportar CSV. Sin contraseña, 100% local.",
+    "description": "Descripción corta en la Chrome Web Store"
+  }
+}

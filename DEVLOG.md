@@ -9,6 +9,7 @@
 - `chrome.runtime.onMessage` no background rejeita remetente que não seja a própria extensão (`sender.id !== chrome.runtime.id`), além da validação de aba do Instagram que já existia no unfollow.
 
 ---
+- Ficha reposicionada (pesquisa de concorrentes em 20/12/2026): nome/resumo EN e pt-BR com grátis sem limite e palavras-chave de busca, novo `_locales/es` para a loja listar espanhol, incluído no zip pelo `build-zip.js`.
 
 ## Versão 2.0.3 (Dezembro de 2026)
 

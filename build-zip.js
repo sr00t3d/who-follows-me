@@ -25,7 +25,8 @@ const filesToInclude = [
   "README.md",
   "README-ptbr.md",
   "_locales/en/messages.json",
-  "_locales/pt_BR/messages.json"
+  "_locales/pt_BR/messages.json",
+  "_locales/es/messages.json"
 ];
 
 console.log(`📦 Empacotando Who Follows Me? v${version}...`);

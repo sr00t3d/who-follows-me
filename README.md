@@ -22,6 +22,7 @@ Security hardening from a local audit of v2.0.3 (which localized the Chrome Web 
 - Removed the unused `i.instagram.com` host permission; the extension now requests host access to `www.instagram.com` only.
 - Profile picture URLs are accepted only over `https:` before rendering or storage.
 - The background worker now rejects runtime messages that do not come from this extension itself.
+- Store listing repositioned after competitor research: free with no profile limit up front, keyword-rich PT-BR title, and a new Spanish store locale (`_locales/es`) matching the existing ES interface.
 
 ## What changed in v2.0.2
 

@@ -23,6 +23,7 @@ Endurecimento de segurança a partir de auditoria local da 2.0.3 (que localizou 
 - Removida a permissão de host `i.instagram.com`, que não era usada; a extensão pede acesso só a `www.instagram.com`.
 - URLs de foto de perfil só são aceitas via `https:` antes de exibir ou salvar.
 - O worker de segundo plano agora rejeita mensagens que não venham da própria extensão.
+- Ficha da loja reposicionada após pesquisa de concorrentes: grátis sem limite de perfis na frente, título pt-BR com as palavras que o pessoal busca e novo locale espanhol da loja (`_locales/es`), combinando com a interface ES que já existia.
 
 ## O que mudou na versão 2.0.2
 
