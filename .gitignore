@@ -2,3 +2,4 @@ node_modules/
 *.zip
 .DS_Store
 ficha-2.0.4/
+.manifest-firefox.json
