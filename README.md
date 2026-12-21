@@ -1,18 +1,26 @@
 # Who Follows Me?
 
-Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocastelo.com.br/projetos/en/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
+Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocastelo.com.br/projetos/en/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) | [Releases](https://github.com/sr00t3d/who-follows-me/releases)
 
-![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.4-blue.svg)
+![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.5-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Who Follows Me cover" />
 
-**Who Follows Me?** is an open-source Chrome extension (Manifest V3) that checks who does not follow you back on Instagram. Everything runs locally inside your active browser session: no external backend, no password prompt, and no third-party telemetry.
+**Who Follows Me?** is an open-source browser extension (Manifest V3) for Chrome, Edge and Firefox that checks who does not follow you back on Instagram. Everything runs locally inside your active browser session: no external backend, no password prompt, and no third-party telemetry.
 
 Most third-party unfollower tools ask for your Instagram credentials or fire bursts of requests until your account gets flagged. This extension reads your following list at human-like intervals, stores snapshots in `chrome.storage.local` scoped to your user ID, and enforces cooldowns before any unfollow batch can trigger a block.
 
 ## Quick start
 
-**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — or manually: `git clone https://github.com/sr00t3d/who-follows-me.git`, open `chrome://extensions/`, enable Developer mode and **Load unpacked** on the cloned folder. Then sign in at instagram.com and click the extension icon. Full details in [Installation](#installation) below.
+**Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) (Firefox version under review at Mozilla Add-ons; manual packages for all three browsers are on the [Releases](https://github.com/sr00t3d/who-follows-me/releases) page) — or manually: `git clone https://github.com/sr00t3d/who-follows-me.git`, open `chrome://extensions/`, enable Developer mode and **Load unpacked** on the cloned folder. Then sign in at instagram.com and click the extension icon. Full details in [Installation](#installation) below.
+
+## What changed in v2.0.5
+
+- Lost followers tab fixed: the list now shows people who unfollowed you even if you no longer follow them (before, the counter showed a number and the list came up empty), and anyone who follows you again leaves the lost history on the next analysis.
+- Expired profile photos no longer render as broken images: an initial-letter avatar appears instead.
+- Firefox package (`build-firefox.js`, event-page background, no data collection declared) and Microsoft Edge listing, with the same features. Edge is published; Firefox is under review at Mozilla Add-ons.
+
+Also in the 2.0.4 line: plain-language interface in Portuguese, English and Spanish, a three-step onboarding per account, importing Instagram's official data file (ZIP/JSON) with zero requests and no unfollow in file mode, resuming an interrupted analysis, basic accessibility, automated tests with CI, and a one-click diagnostic copy that contains no profile names.
 
 ## What changed in v2.0.4
 
@@ -51,10 +59,11 @@ Earlier in v2.0.1, list scanning moved off the retired GraphQL `query_hash` endp
 
 ## Installation
 
-### Chrome Web Store
+### Browser stores
 
-Install directly from the official listing:
-https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
+- Chrome Web Store: https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
+- Microsoft Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe
+- Firefox Add-ons: under review; until it is approved, use the Firefox package from [Releases](https://github.com/sr00t3d/who-follows-me/releases) or load it temporarily via `about:debugging`.
 
 ### Manual install (developer mode)
 
@@ -70,7 +79,8 @@ To syntax-check and build the release archive locally:
 
 ```bash
 npm run check
-npm run build:zip
+npm run build:zip        # Chrome/Edge package
+node build-firefox.js    # Firefox package
 ```
 
 ## How to use

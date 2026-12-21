@@ -1,19 +1,27 @@
 # Who Follows Me?
 
-English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com.br/projetos/br/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll)
+English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com.br/projetos/br/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) | [Releases](https://github.com/sr00t3d/who-follows-me/releases)
 
-![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.4-blue.svg)
+![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.5-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Capa Who Follows Me" />
 
-**Who Follows Me?** é uma extensão de código aberto para navegadores baseados em Chromium (Manifest V3) que identifica quem não segue você de volta no Instagram. Tudo roda localmente na sessão ativa do navegador, sem servidor externo, sem pedir senha e sem telemetria de terceiros.
+**Who Follows Me?** é uma extensão de código aberto para Chrome, Edge e Firefox (Manifest V3) que identifica quem não segue você de volta no Instagram. Tudo roda localmente na sessão ativa do navegador, sem servidor externo, sem pedir senha e sem telemetria de terceiros.
 
 Boa parte das ferramentas desse tipo pede login e senha da conta ou dispara rajadas de requisições até gerar bloqueio temporário. Aqui a leitura respeita intervalos com variação aleatória, salva snapshots em `chrome.storage.local` isolados por ID de conta e aplica travas de segurança antes que um lote de remoções passe do limite.
 
 
 ## Início rápido
 
-**Instalar:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) — ou manualmente: `git clone https://github.com/sr00t3d/who-follows-me.git`, abra `chrome://extensions/`, ative o Modo do desenvolvedor e clique em **Carregar sem compactação** na pasta clonada. Depois entre no instagram.com e clique no ícone da extensão. Detalhes completos em [Instalação](#instalação) abaixo.
+**Instalar:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) ou [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) (versão Firefox em revisão no Mozilla Add-ons; pacotes manuais dos três navegadores na página de [Releases](https://github.com/sr00t3d/who-follows-me/releases)) — ou manualmente: `git clone https://github.com/sr00t3d/who-follows-me.git`, abra `chrome://extensions/`, ative o Modo do desenvolvedor e clique em **Carregar sem compactação** na pasta clonada. Depois entre no instagram.com e clique no ícone da extensão. Detalhes completos em [Instalação](#instalação) abaixo.
+
+## O que mudou na versão 2.0.5
+
+- Aba Perdidos corrigida: a lista agora mostra quem deixou de te seguir mesmo que você não siga mais a pessoa (antes o contador mostrava um número e a lista vinha vazia), e quem volta a te seguir sai do histórico na análise seguinte.
+- Fotos de perfil expiradas não aparecem mais quebradas: no lugar, um círculo com a inicial do nome de usuário.
+- Pacote Firefox (`build-firefox.js`, background em event page, nenhuma coleta de dados declarada) e ficha no Microsoft Edge, com os mesmos recursos. Edge publicado; Firefox em revisão no Mozilla Add-ons.
+
+Também na linha 2.0.4: interface em linguagem simples em português, inglês e espanhol, primeiros passos em três etapas por conta, importação do arquivo oficial de dados do Instagram (ZIP/JSON) sem nenhuma requisição e sem remoção no modo arquivo, retomada de análise interrompida, acessibilidade básica, testes automatizados com CI e botão de copiar diagnóstico sem nome de perfil.
 
 ## O que mudou na versão 2.0.4
 
@@ -52,10 +60,11 @@ Na versão 2.0.1, a coleta já havia migrado do antigo `query_hash` GraphQL (que
 
 ## Instalação
 
-### Chrome Web Store
+### Lojas dos navegadores
 
-Instale direto pela loja oficial do Chrome:
-https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
+- Chrome Web Store: https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll
+- Microsoft Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe
+- Firefox Add-ons: em revisão; até aprovar, use o pacote Firefox das [Releases](https://github.com/sr00t3d/who-follows-me/releases) ou carregue temporariamente em `about:debugging`.
 
 ### Instalação manual (modo desenvolvedor)
 
@@ -71,7 +80,8 @@ Para validar a sintaxe e gerar o pacote `.zip` localmente:
 
 ```bash
 npm run check
-npm run build:zip
+npm run build:zip        # pacote Chrome/Edge
+node build-firefox.js    # pacote Firefox
 ```
 
 ## Como usar
