@@ -1849,7 +1849,7 @@
     return `
       <article class="wfm-row" data-id="${escapeHTML(user.id)}">
         <label class="wfm-row-select">
-          <input type="checkbox" data-select-id="${escapeHTML(user.id)}" ${checked} />
+          ${user.historyOnly ? "" : `<input type="checkbox" data-select-id="${escapeHTML(user.id)}" ${checked} />`}
         </label>
 
         <a href="https://www.instagram.com/${encodeURIComponent(user.username)}/" target="_blank" rel="noopener noreferrer" class="wfm-row-profile">
@@ -1864,6 +1864,7 @@
         <div class="wfm-row-tags">
           ${user.followsViewer ? `<span class="wfm-tag wfm-tag-positive" title="${t("Este perfil segue você de volta", "This profile follows you back", "Este perfil te sigue de vuelta")}">${t("Segue você", "Follows you", "Te sigue")}</span>` : `<span class="wfm-tag wfm-tag-warn" title="${t("Este perfil não segue você de volta", "This profile does not follow you back", "Este perfil no te sigue de vuelta")}">${t("Não segue", "Doesn't follow", "No sigue")}</span>`}
           ${state.lostFollowerIds.has(user.id) ? `<span class="wfm-tag wfm-tag-lost" title="${t("Este perfil deixou de seguir você", "This profile unfollowed you", "Este perfil dejó de seguirte")}">${t("Deixou de seguir", "Unfollowed", "Dejó de seguir")}${escapeHTML(lostTimeStr)}</span>` : ""}
+          ${user.historyOnly ? `<span class="wfm-tag" title="${t("Este perfil está só no histórico: você já não segue ele", "This profile is only in your history: you no longer follow them", "Este perfil está solo en tu historial: ya no lo sigues")}">${t("Você já não segue", "You no longer follow them", "Ya no lo sigues")}</span>` : ""}
           ${user.isVerified ? `<span class="wfm-tag" title="${t("Conta verificada pelo Instagram", "Instagram verified account", "Cuenta verificada por Instagram")}">${t("Verificado", "Verified", "Verificado")}</span>` : ""}
           ${user.isPrivate ? `<span class="wfm-tag" title="${t("Conta privada", "Private account", "Cuenta privada")}">${t("Privado", "Private", "Privado")}</span>` : ""}
           ${isProtected ? `<span class="wfm-tag wfm-tag-protect" title="${t("Perfil protegido: ele nunca entra na remoção em lote", "Protected profile: never included in bulk removal", "Perfil protegido: nunca entra en la eliminación en lote")}">${t("Protegido", "Protected", "Protegido")}</span>` : ""}
@@ -1873,7 +1874,7 @@
         <div class="wfm-row-actions">
           <button class="wfm-btn wfm-btn-mini" data-protect="${escapeHTML(user.id)}" type="button" title="${isProtected ? t("Remove proteção deste perfil", "Remove this profile protection", "Quitar protección de este perfil") : t("Protege este perfil para ele nunca ser removido", "Protect this profile so it is never removed", "Protege este perfil para que nunca se elimine")}">${isProtected ? t("Desproteger", "Unprotect", "Desproteger") : t("Proteger", "Protect", "Proteger")}</button>
           <button class="wfm-btn wfm-btn-mini" data-note="${escapeHTML(user.id)}" type="button" title="${t("Adiciona ou edita uma nota para este perfil", "Add or edit a note for this profile", "Añadir o editar una nota para este perfil")}">${note ? t("Editar nota", "Edit note", "Editar nota") : t("Adicionar nota", "Add note", "Añadir nota")}</button>
-          <button
+          ${user.historyOnly ? "" : `<button
             class="wfm-btn wfm-btn-soft wfm-btn-alert${extraClass}"
             data-unfollow="${escapeHTML(user.id)}"
             data-base-label="${escapeHTML(baseLabel)}"
@@ -1884,7 +1885,7 @@
             ${disabled}
           >
             ${buttonText}
-          </button>
+          </button>`}
         </div>
         ${note ? `<div class="wfm-row-note">${escapeHTML(note)}</div>` : ""}
       </article>
@@ -2157,6 +2158,7 @@
     if (reason === "blacklist-private") return t("Privado", "Private", "Privado");
     if (reason === "blacklist-with-note") return t("Com nota", "With note", "Con nota");
     if (reason === "already-removed") return t("Já removido", "Already removed", "Ya eliminado");
+    if (reason === "history-only") return t("Você já não segue", "You no longer follow them", "Ya no lo sigues");
     return t("Outro", "Other", "Otro");
   }
 
@@ -2170,6 +2172,7 @@
     if (reason === "blacklist-private") return t("Regra ativa: contas privadas não são removidas.", "Rule active: private accounts are not removed.", "Regla activa: las cuentas privadas no se eliminan.");
     if (reason === "blacklist-with-note") return t("Regra ativa: perfis com nota não são removidos.", "Rule active: profiles with notes are not removed.", "Regla activa: los perfiles con nota no se eliminan.");
     if (reason === "already-removed") return t("Este perfil já foi removido nesta sessão.", "This profile was already removed in this session.", "Este perfil ya fue eliminado en esta sesión.");
+    if (reason === "history-only") return t("Você já não segue este perfil, então não há o que remover.", "You no longer follow this profile, so there is nothing to remove.", "Ya no sigues a este perfil, así que no hay nada que eliminar.");
     return t("Este perfil não pode ser removido agora.", "This profile cannot be removed right now.", "Este perfil no puede eliminarse ahora.");
   }
 
@@ -2206,6 +2209,9 @@
 
     if (!user) {
       return { ok: false, reason: "unknown" };
+    }
+    if (user.historyOnly) {
+      return { ok: false, reason: "history-only" };
     }
     if (state.dataSource === "file") {
       return { ok: false, reason: "file-mode" };

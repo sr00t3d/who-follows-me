@@ -149,6 +149,14 @@ test("Perdidos: lista mostra histórico mesmo fora de quem segue hoje", () => {
   assert.equal(view[1].historyOnly, true);
 });
 
+test("Perdidos: perfil só do histórico não pode ser removido", () => {
+  const check = api.evaluateUnfollowEligibility({ id: "3", username: "antigo", followsViewer: false, historyOnly: true });
+  assert.equal(check.ok, false);
+  assert.equal(check.reason, "history-only");
+  // Quem ele ainda segue continua removível na aba Perdidos.
+  assert.equal(api.evaluateUnfollowEligibility({ id: "2", username: "sumiu", followsViewer: false }).ok, true);
+});
+
 test("histórico: entrada resume a análise", () => {
   const entry = api.buildHistoryEntry({
     timestamp: "2026-12-21T00:00:00.000Z",
