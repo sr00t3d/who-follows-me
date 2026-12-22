@@ -3,8 +3,8 @@
     return;
   }
 
-  const HISTORY_LIMIT = 12;
-  const APP_VERSION = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || "2.0.4";
+  const HISTORY_LIMIT = 30;
+  const APP_VERSION = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || "2.0.6";
 
   const DEFAULT_LANG = (() => {
     const loc = String(navigator.language || "").toLowerCase();
@@ -401,6 +401,10 @@
             .filter(Boolean)
             .slice(0, 3000)
         : [];
+      const totalFollowersBack = Number.isFinite(Number(row.totalFollowersBack))
+        ? Math.max(0, Number(row.totalFollowersBack))
+        : Math.max(0, totalProfiles - totalNonFollowers);
+      const source = row.source === "file" ? "file" : "live";
       const speed = validSpeed.has(row.speed) ? row.speed : "normal";
       const safeMode = Boolean(row.safeMode);
 
@@ -409,6 +413,8 @@
         totalFollowing,
         totalProfiles,
         totalNonFollowers,
+        totalFollowersBack,
+        source,
         nonFollowerUsernames,
         speed,
         safeMode,
@@ -416,6 +422,49 @@
     }
 
     return items.slice(-HISTORY_LIMIT);
+  }
+
+  function buildHistoryEntry(input) {
+    const data = input || {};
+    const users = Array.isArray(data.users) ? data.users : [];
+    const nonFollowers = users.filter((u) => u && !u.followsViewer);
+    return {
+      timestamp: String(data.timestamp || new Date().toISOString()).slice(0, 40),
+      totalFollowing: Math.max(0, Number(data.totalFollowing) || users.length),
+      totalProfiles: users.length,
+      totalNonFollowers: nonFollowers.length,
+      totalFollowersBack: users.length - nonFollowers.length,
+      source: data.source === "file" ? "file" : "live",
+      nonFollowerUsernames: nonFollowers.map((u) => String(u.username || "")).filter(Boolean).slice(0, 3000),
+      speed: ["slow", "normal", "fast"].includes(data.speed) ? data.speed : "normal",
+      safeMode: Boolean(data.safeMode),
+    };
+  }
+
+  function diffHistoryEntries(previous, current) {
+    if (!previous || !current) return null;
+    const prevSet = new Set(previous.nonFollowerUsernames || []);
+    const curSet = new Set(current.nonFollowerUsernames || []);
+    return {
+      entered: Array.from(curSet).filter((u) => !prevSet.has(u)).sort(),
+      left: Array.from(prevSet).filter((u) => !curSet.has(u)).sort(),
+      followingDelta: (Number(current.totalFollowing) || 0) - (Number(previous.totalFollowing) || 0),
+      followersBackDelta: (Number(current.totalFollowersBack) || 0) - (Number(previous.totalFollowersBack) || 0),
+      nonFollowersDelta: (Number(current.totalNonFollowers) || 0) - (Number(previous.totalNonFollowers) || 0),
+    };
+  }
+
+  function historyChartPoints(history, key, width, height) {
+    const rows = Array.isArray(history) ? history : [];
+    if (!rows.length) return "";
+    const values = rows.map((row) => Math.max(0, Number(row[key]) || 0));
+    const max = Math.max(1, ...values);
+    const pad = 6;
+    return values.map((value, index) => {
+      const x = rows.length === 1 ? width / 2 : pad + (index * (width - pad * 2)) / (rows.length - 1);
+      const y = height - pad - (value / max) * (height - pad * 2);
+      return Math.round(x * 10) / 10 + "," + (Math.round(y * 10) / 10);
+    }).join(" ");
   }
 
   function applyPersistedState(parsed) {
@@ -620,6 +669,7 @@
                 <div class="wfm-quick-menu">
                   <div class="wfm-quick-grid">
                     <button class="wfm-btn" data-action="export-csv" type="button" title="${t("Baixa planilha com os dados atuais", "Download spreadsheet with current data", "Descargar hoja de cálculo con datos actuales")}" disabled>${t("Exportar planilha (CSV)", "Export spreadsheet (CSV)", "Exportar hoja de cálculo (CSV)")}</button>
+                    <button class="wfm-btn" data-action="export-txt" type="button" title="${t("Baixa uma lista simples em texto, um perfil por linha", "Download a simple text list, one profile per line", "Descarga una lista simple en texto, un perfil por línea")}" disabled>${t("Exportar lista (TXT)", "Export list (TXT)", "Exportar lista (TXT)")}</button>
                     <button class="wfm-btn" data-action="export-json" type="button" title="${t("Baixa um arquivo de dados com a lista completa e os números da análise", "Download a data file with the full list and check numbers", "Descarga un archivo de datos con la lista completa y los números del análisis")}" disabled>${t("Exportar dados (JSON)", "Export data (JSON)", "Exportar datos (JSON)")}</button>
                     <button class="wfm-btn" data-action="export-whitelist" type="button" title="${t("Salva um arquivo com suas notas e perfis protegidos, para restaurar depois", "Save a file with your notes and protected profiles to restore later", "Guarda un archivo con tus notas y perfiles protegidos para restaurar después")}">${t("Salvar protegidos e notas", "Save protected & notes", "Guardar protegidos y notas")}</button>
                     <button class="wfm-btn" data-action="import-whitelist" type="button" title="${t("Restaura suas notas e perfis protegidos a partir do arquivo salvo", "Restore your notes and protected profiles from the saved file", "Restaura tus notas y perfiles protegidos desde el archivo guardado")}">${t("Restaurar protegidos e notas", "Restore protected & notes", "Restaurar protegidos y notas")}</button>
@@ -2020,7 +2070,7 @@
         btn.disabled = state.loading;
       }
 
-      if (["export-csv", "export-json", "copy-usernames"].includes(action)) {
+      if (["export-csv", "export-txt", "export-json", "copy-usernames"].includes(action)) {
         btn.disabled = !hasUsers;
       }
 
@@ -3371,15 +3421,14 @@
       ui.lostCount.textContent = String(state.lostFollowers.length);
     }
 
-    state.history.push({
+    state.history.push(buildHistoryEntry({
       timestamp,
       totalFollowing: state.totalFollowing,
-      totalProfiles: state.users.length,
-      totalNonFollowers: state.stats.totalNonFollowers,
-      nonFollowerUsernames: Array.from(currentSet).slice(0, 3000),
+      users: state.users,
+      source: state.dataSource,
       speed: state.settings.speed,
       safeMode: state.settings.safeMode,
-    });
+    }));
 
     state.history = state.history.slice(-HISTORY_LIMIT);
     persistState();
@@ -3643,6 +3692,17 @@
     });
 
     return [header.join(","), ...lines].join("\n");
+  }
+
+  function toTXT(items, labels) {
+    const text = labels || {};
+    const followsLabel = text.followsBack || "follows you back";
+    const notFollowsLabel = text.doesNotFollowBack || "does not follow you back";
+    return (Array.isArray(items) ? items : []).map((item) => {
+      const name = String(item.fullName || "").trim();
+      const status = item.followsViewer ? followsLabel : notFollowsLabel;
+      return "@" + String(item.username || "") + (name ? " - " + name : "") + " - " + status + " - https://www.instagram.com/" + String(item.username || "") + "/";
+    }).join("\n");
   }
 
   function buildExportPayload() {
@@ -4472,6 +4532,36 @@
       healthDesc = t("Bom equilíbrio entre amigos mútuos e perfis que você apenas acompanha.", "Good balance between mutual friends and profiles you just follow.", "Buen equilibrio entre amigos mutuos y perfiles que solo sigues.");
     }
 
+    const historyRows = state.history.slice(-30);
+    const historyDiff = historyRows.length > 1
+      ? diffHistoryEntries(historyRows[historyRows.length - 2], historyRows[historyRows.length - 1])
+      : null;
+    const fmtDate = (value) => {
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(getLocale());
+    };
+    const signed = (n) => (n > 0 ? "+" + n : String(n));
+    const historyHtml = historyRows.length
+      ? `<div class="wfm-insights-chart-box wfm-history-box">
+          <h3>📈 ${t("Histórico das suas análises", "Your check history", "Historial de tus análisis")}</h3>
+          <p class="wfm-history-note">${t("Guardado só neste navegador, separado por conta. Cada análise nova vira um ponto no gráfico.", "Saved only in this browser, separately per account. Each new check adds a point to the chart.", "Guardado solo en este navegador, separado por cuenta. Cada análisis nuevo añade un punto al gráfico.")}</p>
+          <svg class="wfm-history-chart" viewBox="0 0 320 110" role="img" aria-label="${t("Gráfico do histórico", "History chart", "Gráfico del historial")}">
+            <polyline points="${historyChartPoints(historyRows, "totalFollowing", 320, 110)}" fill="none" stroke="#5865F2" stroke-width="2.5" />
+            <polyline points="${historyChartPoints(historyRows, "totalFollowersBack", 320, 110)}" fill="none" stroke="#23A55A" stroke-width="2.5" />
+            <polyline points="${historyChartPoints(historyRows, "totalNonFollowers", 320, 110)}" fill="none" stroke="#dc3545" stroke-width="2.5" />
+          </svg>
+          <div class="wfm-history-legend">
+            <span><i style="background:#5865F2"></i>${t("Seguindo", "Following", "Siguiendo")}</span>
+            <span><i style="background:#23A55A"></i>${t("Seguem de volta", "Follow back", "Te siguen")}</span>
+            <span><i style="background:#dc3545"></i>${t("Não seguem de volta", "Don't follow back", "No te siguen")}</span>
+          </div>
+          ${historyDiff ? `<p class="wfm-history-note">${t("Desde a análise anterior", "Since the previous check", "Desde el análisis anterior")}: ${t("seguindo", "following", "siguiendo")} ${signed(historyDiff.followingDelta)} · ${t("seguem de volta", "follow back", "te siguen")} ${signed(historyDiff.followersBackDelta)} · ${t("não seguem", "don't follow", "no te siguen")} ${signed(historyDiff.nonFollowersDelta)}</p>
+          ${historyDiff.entered.length ? `<p class="wfm-history-note">${t("Entraram na lista de quem não segue de volta", "Joined the don't-follow-back list", "Entraron en la lista de quienes no te siguen")}: ${historyDiff.entered.slice(0, 20).map((u) => "@" + escapeHTML(u)).join(", ")}${historyDiff.entered.length > 20 ? "…" : ""}</p>` : ""}
+          ${historyDiff.left.length ? `<p class="wfm-history-note">${t("Saíram dessa lista", "Left that list", "Salieron de esa lista")}: ${historyDiff.left.slice(0, 20).map((u) => "@" + escapeHTML(u)).join(", ")}${historyDiff.left.length > 20 ? "…" : ""}</p>` : ""}` : `<p class="wfm-history-note">${t("Faça outra análise depois para ver o que mudou entre uma e outra.", "Run another check later to see what changed between them.", "Haz otro análisis después para ver qué cambió entre uno y otro.")}</p>`}
+          <ul class="wfm-history-list">${historyRows.slice(-6).reverse().map((row) => `<li><span>${escapeHTML(fmtDate(row.timestamp))}</span><strong>${row.totalFollowing}</strong><span>${t("seguindo", "following", "siguiendo")} · ${row.totalFollowersBack} ${t("de volta", "back", "de vuelta")} · ${row.totalNonFollowers} ${t("não seguem", "don't follow", "no siguen")}</span></li>`).join("")}</ul>
+        </div>`
+      : "";
+
     const existing = document.querySelector(".wfm-insights-backdrop");
     if (existing) {
       existing.remove();
@@ -4578,6 +4668,7 @@
               </div>
             </div>
           </div>
+          ${historyHtml}
         </div>
         <div class="wfm-insights-foot">
           <button class="wfm-btn" type="button" data-insights-export>${t("Exportar Resumo", "Export Summary", "Exportar Resumen")}</button>
@@ -4603,6 +4694,7 @@
           privateAccountsCount: privateCount,
           verifiedAccountsCount: verifiedCount,
           defaultAvatarAccountsCount: noPicCount,
+          history: historyRows,
         };
         downloadText("who-follows-me-insights.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
         setStatus(t("Resumo da conta exportado com sucesso.", "Account summary exported successfully.", "Resumen de la cuenta exportado con éxito."), "ok");
@@ -4674,6 +4766,15 @@
       const csv = toCSV(state.users);
       downloadText("who-follows-me.csv", csv, "text/csv;charset=utf-8");
       setStatus(t("CSV exportado.", "CSV exported.", "CSV exportado."), "ok");
+      return;
+    }
+
+    if (action === "export-txt") {
+      downloadText("who-follows-me.txt", toTXT(state.users, {
+        followsBack: t("segue você de volta", "follows you back", "te sigue de vuelta"),
+        doesNotFollowBack: t("não segue você de volta", "does not follow you back", "no te sigue de vuelta"),
+      }), "text/plain;charset=utf-8");
+      setStatus(t("Lista em texto exportada.", "Text list exported.", "Lista en texto exportada."), "ok");
       return;
     }
 

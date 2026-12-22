@@ -45,7 +45,11 @@ const factory = new Function(
     extractFunction("evaluateUnfollowEligibility"),
     extractFunction("reconcileLostFollowers"),
     extractFunction("buildLostViewUsers"),
-    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility, reconcileLostFollowers, buildLostViewUsers };",
+    extractFunction("buildHistoryEntry"),
+    extractFunction("diffHistoryEntries"),
+    extractFunction("historyChartPoints"),
+    extractFunction("toTXT"),
+    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility, reconcileLostFollowers, buildLostViewUsers, buildHistoryEntry, diffHistoryEntries, historyChartPoints, toTXT };",
   ].join("\n")
 );
 const api = factory(state, getCooldownRemainingMs);
@@ -143,4 +147,58 @@ test("Perdidos: lista mostra histórico mesmo fora de quem segue hoje", () => {
   assert.equal(view[0].lostAt, 10);
   assert.equal(view[1].username, "antigo");
   assert.equal(view[1].historyOnly, true);
+});
+
+test("histórico: entrada resume a análise", () => {
+  const entry = api.buildHistoryEntry({
+    timestamp: "2026-12-21T00:00:00.000Z",
+    totalFollowing: 3,
+    source: "file",
+    users: [
+      { username: "amiga", followsViewer: true },
+      { username: "famoso", followsViewer: false },
+      { username: "loja", followsViewer: false },
+    ],
+  });
+  assert.equal(entry.totalProfiles, 3);
+  assert.equal(entry.totalNonFollowers, 2);
+  assert.equal(entry.totalFollowersBack, 1);
+  assert.equal(entry.source, "file");
+  assert.deepEqual(entry.nonFollowerUsernames, ["famoso", "loja"]);
+});
+
+test("histórico: diferença mostra quem entrou e saiu", () => {
+  const prev = { totalFollowing: 10, totalFollowersBack: 6, totalNonFollowers: 4, nonFollowerUsernames: ["a", "b"] };
+  const cur = { totalFollowing: 12, totalFollowersBack: 7, totalNonFollowers: 5, nonFollowerUsernames: ["b", "c"] };
+  const diff = api.diffHistoryEntries(prev, cur);
+  assert.deepEqual(diff.entered, ["c"]);
+  assert.deepEqual(diff.left, ["a"]);
+  assert.equal(diff.followingDelta, 2);
+  assert.equal(diff.followersBackDelta, 1);
+  assert.equal(api.diffHistoryEntries(null, cur), null);
+});
+
+test("histórico: pontos do gráfico ficam dentro da caixa", () => {
+  const points = api.historyChartPoints(
+    [{ totalFollowing: 0 }, { totalFollowing: 50 }, { totalFollowing: 100 }],
+    "totalFollowing", 320, 110
+  ).split(" ").map((pair) => pair.split(",").map(Number));
+  assert.equal(points.length, 3);
+  assert.ok(points.every(([x, y]) => x >= 0 && x <= 320 && y >= 0 && y <= 110));
+  assert.ok(points[2][1] < points[0][1]);
+  assert.equal(api.historyChartPoints([], "totalFollowing", 320, 110), "");
+});
+
+test("TXT: uma linha por perfil com status", () => {
+  const txt = api.toTXT(
+    [
+      { username: "amiga", fullName: "Amiga", followsViewer: true },
+      { username: "famoso", fullName: "", followsViewer: false },
+    ],
+    { followsBack: "segue de volta", doesNotFollowBack: "não segue de volta" }
+  );
+  const lines = txt.split("\n");
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^@amiga - Amiga - segue de volta - https:/);
+  assert.match(lines[1], /^@famoso - não segue de volta/);
 });

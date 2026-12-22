@@ -2114,3 +2114,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Histórico de análises (2.0.6) */
+.wfm-history-box { margin-top: 12px; }
+.wfm-history-note { margin: 6px 0; font-size: 13px; opacity: .85; }
+.wfm-history-chart { width: 100%; height: 110px; display: block; }
+.wfm-history-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin: 4px 0 8px; }
+.wfm-history-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.wfm-history-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13px; }
+.wfm-history-list li { display: flex; gap: 8px; flex-wrap: wrap; padding: 4px 0; border-top: 1px solid rgba(128,128,128,.25); }
