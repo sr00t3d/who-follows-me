@@ -4,7 +4,7 @@
   }
 
   const HISTORY_LIMIT = 30;
-  const APP_VERSION = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || "2.0.6";
+  const APP_VERSION = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || "2.0.7";
 
   const DEFAULT_LANG = (() => {
     const loc = String(navigator.language || "").toLowerCase();
@@ -184,6 +184,8 @@
     followersSnapshot: [],
     notes: {},
     history: [],
+    lastUsers: [],
+    lastAnalysisAt: "",
     settings: {
       language: DEFAULT_LANG,
       theme: "auto",
@@ -197,6 +199,8 @@
       blacklistPrivate: false,
       blacklistWithNote: false,
       filterNoPic: false,
+      filterVerified: false,
+      filterPrivate: false,
       autoLoadProfileStats: false,
       onboardingDone: false,
       ratingPromptDone: false,
@@ -424,6 +428,148 @@
     return items.slice(-HISTORY_LIMIT);
   }
 
+  function sanitizeSettings(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+    const out = {};
+    if (["pt", "en", "es"].includes(input.language)) out.language = input.language;
+    if (["light", "dark", "auto"].includes(input.theme)) out.theme = input.theme;
+    if (["slow", "normal", "fast", "custom"].includes(input.speed)) out.speed = input.speed;
+    if (["all", "nonfollowers", "followers_back", "protected", "with_note", "lost"].includes(input.viewFilter)) out.viewFilter = input.viewFilter;
+    if (["all", "nano", "micro", "mid", "macro"].includes(input.filterTier)) out.filterTier = input.filterTier;
+    ["safeMode", "dryRun", "autoSlowOnFeedback", "blacklistVerified", "blacklistPrivate", "blacklistWithNote", "filterNoPic", "filterVerified", "filterPrivate", "autoLoadProfileStats", "onboardingDone", "ratingPromptDone"].forEach((key) => {
+      if (typeof input[key] === "boolean") out[key] = input[key];
+    });
+    if (input.customDelays && typeof input.customDelays === "object") {
+      const cd = input.customDelays;
+      out.customDelays = {
+        minFetchDelay: Number.isFinite(cd.minFetchDelay) ? Math.max(300, cd.minFetchDelay) : 900,
+        maxFetchDelay: Number.isFinite(cd.maxFetchDelay) ? Math.max(500, cd.maxFetchDelay) : 1700,
+        minUnfollowDelay: Number.isFinite(cd.minUnfollowDelay) ? Math.max(500, cd.minUnfollowDelay) : 1200,
+        maxUnfollowDelay: Number.isFinite(cd.maxUnfollowDelay) ? Math.max(800, cd.maxUnfollowDelay) : 2200,
+        pauseEveryCount: Number.isFinite(cd.pauseEveryCount) ? Math.max(0, cd.pauseEveryCount) : 0,
+        pauseSeconds: Number.isFinite(cd.pauseSeconds) ? Math.max(5, cd.pauseSeconds) : 30,
+      };
+    }
+    return out;
+  }
+
+  function sanitizeScheduleConfig(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+    const out = {};
+    if (typeof input.enabled === "boolean") out.enabled = input.enabled;
+    if (["interval", "daily", "weekly"].includes(input.frequencyType)) out.frequencyType = input.frequencyType;
+    if (Number.isFinite(Number(input.intervalHours))) out.intervalHours = Math.min(168, Math.max(1, Number(input.intervalHours)));
+    if (/^\d{2}:\d{2}$/.test(String(input.dailyTime || ""))) out.dailyTime = String(input.dailyTime);
+    if (Array.isArray(input.weekDays)) {
+      out.weekDays = Array.from(new Set(input.weekDays.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)));
+    }
+    if (typeof input.notifyOnUnfollow === "boolean") out.notifyOnUnfollow = input.notifyOnUnfollow;
+    return Object.keys(out).length ? out : null;
+  }
+
+  function sanitizeUserSnapshot(input, maxItems) {
+    if (!Array.isArray(input)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const row of input) {
+      if (!row || typeof row !== "object" || out.length >= (maxItems || 5000)) continue;
+      const username = String(row.username || "").trim().replace(/^@/, "").slice(0, 64);
+      if (!/^[A-Za-z0-9._]+$/.test(username)) continue;
+      const id = sanitizeId(row.id) || ("file:" + username.toLowerCase());
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({
+        id,
+        username,
+        fullName: String(row.fullName || "").slice(0, 120),
+        profilePic: safeProfilePicUrl(row.profilePic),
+        isVerified: Boolean(row.isVerified),
+        isPrivate: Boolean(row.isPrivate),
+        followsViewer: Boolean(row.followsViewer),
+      });
+    }
+    return out;
+  }
+
+  function buildLastUsersSnapshot(users) {
+    return sanitizeUserSnapshot(users, 5000);
+  }
+
+  function filterUsersByFlags(users, flags) {
+    const only = flags || {};
+    return (Array.isArray(users) ? users : []).filter((user) => {
+      if (!user) return false;
+      if (only.verified && !user.isVerified) return false;
+      if (only.private && !user.isPrivate) return false;
+      if (only.noPic && !isDefaultAvatar(user.profilePic)) return false;
+      return true;
+    });
+  }
+
+  function buildCopySelectionText(users, selectedIds) {
+    const selected = selectedIds instanceof Set ? selectedIds : new Set(selectedIds || []);
+    return (Array.isArray(users) ? users : [])
+      .filter((user) => user && selected.has(user.id) && user.username)
+      .map((user) => "@" + String(user.username))
+      .join("\n");
+  }
+
+  function sanitizeLostFollowers(input) {
+    if (!Array.isArray(input)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const row of input) {
+      if (!row || typeof row !== "object" || out.length >= 500) continue;
+      const id = sanitizeId(row.id);
+      const username = String(row.username || "").trim().replace(/^@/, "").slice(0, 64);
+      if (!id || !/^[A-Za-z0-9._]+$/.test(username) || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, username, fullName: String(row.fullName || "").slice(0, 120), profilePic: safeProfilePicUrl(row.profilePic), lostAt: Number.isFinite(Number(row.lostAt)) ? Number(row.lostAt) : 0 });
+    }
+    return out;
+  }
+
+  function parseBackupPayload(json) {
+    if (!json || typeof json !== "object" || Array.isArray(json)) return null;
+    const rawProtected = json.protectedIds || (Array.isArray(json.protectedUsers) ? json.protectedUsers.map((u) => u && u.id) : null);
+    const hasKnown = ["protectedIds", "protectedUsers", "notes", "history", "settings", "lostFollowers", "followersSnapshot", "unfollowed", "users", "lastUsers", "schedule"].some((key) => key in json);
+    if (!hasKnown) return null;
+    return {
+      viewerId: sanitizeId(json.viewerId),
+      protectedIds: sanitizeIdList(rawProtected, 5000),
+      notes: sanitizeNotesMap(json.notes),
+      history: sanitizeHistoryItems(json.history),
+      settings: sanitizeSettings(json.settings),
+      lostFollowers: sanitizeLostFollowers(json.lostFollowers),
+      followersSnapshot: sanitizeUserSnapshot(json.followersSnapshot, 10000),
+      unfollowed: sanitizeIdList(json.unfollowed, 5000),
+      users: sanitizeUserSnapshot(json.lastUsers || json.users, 5000),
+      totalFollowing: Number.isFinite(Number(json.totalFollowing)) ? Math.max(0, Number(json.totalFollowing)) : 0,
+      schedule: sanitizeScheduleConfig(json.schedule),
+    };
+  }
+
+  function buildBackupPayload(input) {
+    const data = input || {};
+    return {
+      app: "who-follows-me",
+      kind: "backup",
+      version: String(data.version || ""),
+      exportedAt: String(data.exportedAt || new Date().toISOString()),
+      viewerId: sanitizeId(data.viewerId),
+      totalFollowing: Math.max(0, Number(data.totalFollowing) || 0),
+      settings: sanitizeSettings(data.settings),
+      protectedIds: sanitizeIdList(data.protectedIds, 5000),
+      notes: sanitizeNotesMap(data.notes),
+      history: sanitizeHistoryItems(data.history),
+      lostFollowers: sanitizeLostFollowers(data.lostFollowers),
+      followersSnapshot: sanitizeUserSnapshot(data.followersSnapshot, 10000),
+      unfollowed: sanitizeIdList(data.unfollowed, 5000),
+      lastUsers: sanitizeUserSnapshot(data.lastUsers || data.users, 5000),
+      schedule: sanitizeScheduleConfig(data.schedule),
+    };
+  }
+
   function buildHistoryEntry(input) {
     const data = input || {};
     const users = Array.isArray(data.users) ? data.users : [];
@@ -497,6 +643,8 @@
       state.settings.blacklistPrivate = Boolean(parsed.settings.blacklistPrivate);
       state.settings.blacklistWithNote = Boolean(parsed.settings.blacklistWithNote);
       state.settings.filterNoPic = Boolean(parsed.settings.filterNoPic);
+      state.settings.filterVerified = Boolean(parsed.settings.filterVerified);
+      state.settings.filterPrivate = Boolean(parsed.settings.filterPrivate);
       state.settings.autoLoadProfileStats = Boolean(parsed.settings.autoLoadProfileStats);
       state.settings.onboardingDone = Boolean(parsed.settings.onboardingDone);
       state.settings.ratingPromptDone = Boolean(parsed.settings.ratingPromptDone);
@@ -520,15 +668,13 @@
     sanitizeIdList(parsed.protectedIds, 5000).forEach((id) => state.protectedIds.add(id));
     sanitizeIdList(parsed.unfollowed, 5000).forEach((id) => state.unfollowed.add(id));
 
-    if (Array.isArray(parsed.lostFollowers)) {
-      state.lostFollowers = parsed.lostFollowers.slice(-500);
-      state.lostFollowers.forEach((u) => {
-        if (u && u.id) state.lostFollowerIds.add(String(u.id));
-      });
-    }
-
-    if (Array.isArray(parsed.followersSnapshot)) {
-      state.followersSnapshot = parsed.followersSnapshot.slice(0, 10000);
+    state.lostFollowers = sanitizeLostFollowers(parsed.lostFollowers);
+    state.lostFollowerIds = new Set(state.lostFollowers.map((u) => String(u.id)));
+    state.followersSnapshot = sanitizeUserSnapshot(parsed.followersSnapshot, 10000);
+    state.lastUsers = sanitizeUserSnapshot(parsed.lastUsers, 5000);
+    state.lastAnalysisAt = String(parsed.lastAnalysisAt || "").slice(0, 40);
+    if (Number.isFinite(Number(parsed.totalFollowing))) {
+      state.totalFollowing = Math.max(0, Number(parsed.totalFollowing));
     }
 
     state.notes = sanitizeNotesMap(parsed.notes);
@@ -573,7 +719,15 @@
   }
 
   function persistState() {
+    if (state.users.length) {
+      state.lastUsers = buildLastUsersSnapshot(state.users);
+    }
     const payload = {
+      viewerId: state.viewerId || "",
+      savedAt: Date.now(),
+      lastAnalysisAt: state.lastAnalysisAt || "",
+      totalFollowing: state.totalFollowing || state.lastUsers.length,
+      lastUsers: state.lastUsers,
       settings: state.settings,
       feedbackBlockUntil: state.limits.feedbackBlockUntil,
       protectedIds: Array.from(state.protectedIds),
@@ -668,11 +822,15 @@
                 <summary class="wfm-btn" title="${t("Abre atalhos de exportação, seleção e configurações", "Open export, selection and settings shortcuts", "Abrir accesos de exportación, selección y ajustes")}">${t("Ações rápidas", "Quick actions", "Acciones rápidas")}</summary>
                 <div class="wfm-quick-menu">
                   <div class="wfm-quick-grid">
-                    <button class="wfm-btn" data-action="export-csv" type="button" title="${t("Baixa planilha com os dados atuais", "Download spreadsheet with current data", "Descargar hoja de cálculo con datos actuales")}" disabled>${t("Exportar planilha (CSV)", "Export spreadsheet (CSV)", "Exportar hoja de cálculo (CSV)")}</button>
-                    <button class="wfm-btn" data-action="export-txt" type="button" title="${t("Baixa uma lista simples em texto, um perfil por linha", "Download a simple text list, one profile per line", "Descarga una lista simple en texto, un perfil por línea")}" disabled>${t("Exportar lista (TXT)", "Export list (TXT)", "Exportar lista (TXT)")}</button>
+                    <button class="wfm-btn" data-action="export-csv" type="button" title="${t("Baixa planilha CSV da lista visível, com os filtros atuais", "Download a CSV spreadsheet of the visible list, with current filters", "Descarga una hoja CSV de la lista visible, con los filtros actuales")}" disabled>${t("Exportar planilha (CSV)", "Export spreadsheet (CSV)", "Exportar hoja de cálculo (CSV)")}</button>
+                    <button class="wfm-btn" data-action="export-xlsx" type="button" title="${t("Baixa planilha Excel da lista visível, com os filtros atuais", "Download an Excel spreadsheet of the visible list, with current filters", "Descarga una hoja de Excel de la lista visible, con los filtros actuales")}" disabled>${t("Exportar Excel (.xlsx)", "Export Excel (.xlsx)", "Exportar Excel (.xlsx)")}</button>
+                    <button class="wfm-btn" data-action="export-txt" type="button" title="${t("Baixa a lista visível em texto simples, um perfil por linha", "Download the visible list as simple text, one profile per line", "Descarga la lista visible en texto simple, un perfil por línea")}" disabled>${t("Exportar lista (TXT)", "Export list (TXT)", "Exportar lista (TXT)")}</button>
                     <button class="wfm-btn" data-action="export-json" type="button" title="${t("Baixa um arquivo de dados com a lista completa e os números da análise", "Download a data file with the full list and check numbers", "Descarga un archivo de datos con la lista completa y los números del análisis")}" disabled>${t("Exportar dados (JSON)", "Export data (JSON)", "Exportar datos (JSON)")}</button>
                     <button class="wfm-btn" data-action="export-whitelist" type="button" title="${t("Salva um arquivo com suas notas e perfis protegidos, para restaurar depois", "Save a file with your notes and protected profiles to restore later", "Guarda un archivo con tus notas y perfiles protegidos para restaurar después")}">${t("Salvar protegidos e notas", "Save protected & notes", "Guardar protegidos y notas")}</button>
                     <button class="wfm-btn" data-action="import-whitelist" type="button" title="${t("Restaura suas notas e perfis protegidos a partir do arquivo salvo", "Restore your notes and protected profiles from the saved file", "Restaura tus notas y perfiles protegidos desde el archivo guardado")}">${t("Restaurar protegidos e notas", "Restore protected & notes", "Restaurar protegidos y notas")}</button>
+                    <button class="wfm-btn" data-action="export-backup" type="button" title="${t("Salva uma cópia completa: histórico, protegidos, notas e configurações, para restaurar em outro navegador", "Save a full copy: history, protected profiles, notes and settings, to restore in another browser", "Guarda una copia completa: historial, protegidos, notas y ajustes, para restaurar en otro navegador")}">${t("Salvar cópia completa", "Save full backup", "Guardar copia completa")}</button>
+                    <button class="wfm-btn" data-action="import-backup" type="button" title="${t("Restaura histórico, protegidos, notas e configurações de uma cópia salva pela extensão", "Restore history, protected profiles, notes and settings from a backup saved by the extension", "Restaura historial, protegidos, notas y ajustes desde una copia guardada por la extensión")}">${t("Restaurar cópia completa", "Restore full backup", "Restaurar copia completa")}</button>
+                    <button class="wfm-btn" data-action="open-side-panel" type="button" title="${t("Abre a lista da última análise no painel lateral do navegador, ao lado do Instagram", "Open the last check list in the browser side panel, next to Instagram", "Abre la lista del último análisis en el panel lateral del navegador, junto a Instagram")}">${t("Abrir painel lateral", "Open side panel", "Abrir panel lateral")}</button>
                     <button class="wfm-btn" data-action="import-instagram-file" type="button" title="${t("Analisa o arquivo oficial Baixar suas informações do Instagram, sem fazer nenhuma requisição à sua conta", "Check the official Instagram Download your information file, without any request to your account", "Analiza el archivo oficial Descargar tu información de Instagram, sin ninguna solicitud a tu cuenta")}">${t("Importar arquivo do Instagram", "Import Instagram file", "Importar archivo de Instagram")}</button>
                     <button class="wfm-btn" data-action="select-visible" type="button" title="${t("Marca todos os perfis visíveis na tela", "Select all visible profiles", "Marcar todos los perfiles visibles en pantalla")}" disabled>${t("Selecionar visíveis", "Select Visible", "Seleccionar visibles")}</button>
                     <button class="wfm-btn" data-action="select-safe-batch" type="button" title="${t("Marca até 15 perfis que podem ser removidos com segurança", "Select up to 15 profiles that are safe to remove", "Marca hasta 15 perfiles que se pueden eliminar con seguridad")}" disabled>${t("Lote seguro (15)", "Safe Batch (15)", "Lote seguro (15)")}</button>
@@ -681,6 +839,7 @@
                     <button class="wfm-btn" data-action="bulk-unprotect" type="button" title="${t("Remove todos os perfis marcados da lista protegida", "Remove all selected profiles from protected whitelist", "Quitar todos los perfiles seleccionados de la lista protegida")}" disabled>${t("Desproteger Selecionados", "Unprotect Selected", "Desproteger Seleccionados")}</button>
                     <button class="wfm-btn" data-action="open-insights" type="button" title="${t("Abre um resumo visual: quantos seguem você de volta, tipos de conta e gráficos simples", "Open a visual summary: how many follow you back, account types and simple charts", "Abre un resumen visual: cuántos te siguen de vuelta, tipos de cuenta y gráficos simples")}">${t("📊 Resumo da conta", "📊 Account summary", "📊 Resumen de la cuenta")}</button>
                     <button class="wfm-btn" data-action="copy-usernames" type="button" title="${t("Copia todos os @usuários da lista", "Copy all @usernames from the list", "Copiar todos los @usuarios de la lista")}" disabled>${t("Copiar @usuários", "Copy @usernames", "Copiar @usuarios")}</button>
+                    <button class="wfm-btn" data-action="copy-selected" type="button" title="${t("Copia só os @usuários marcados na lista, um por linha", "Copy only the checked @usernames, one per line", "Copia solo los @usuarios marcados, uno por línea")}" disabled>${t("Copiar selecionados", "Copy selected", "Copiar seleccionados")}</button>
                     <button class="wfm-btn" data-action="copy-diagnostic" type="button" title="${t("Copia um resumo técnico sem nenhum nome de perfil, para colar ao pedir ajuda", "Copy a technical summary with no profile names, to paste when asking for help", "Copia un resumen técnico sin nombres de perfiles, para pegar al pedir ayuda")}">${t("Copiar diagnóstico", "Copy diagnostic", "Copiar diagnóstico")}</button>
                     <button class="wfm-btn" data-action="session-report" type="button" title="${t("Abre o resumo do que foi removido e testado nesta sessão", "Open a summary of what was removed and tested in this session", "Abre el resumen de lo eliminado y probado en esta sesión")}">${t("Relatório da sessão", "Session report", "Informe de sesión")}</button>
                     <button class="wfm-btn" data-action="session-reset" type="button" title="${t("Zera os contadores do relatório da sessão atual", "Reset current session report counters", "Reiniciar contadores del informe de sesión")}">${t("Zerar relatório", "Clear report", "Borrar informe")}</button>
@@ -860,6 +1019,12 @@
     if (ui.filterNoPic) {
       ui.filterNoPic.checked = state.settings.filterNoPic;
     }
+    if (ui.filterVerified) {
+      ui.filterVerified.checked = state.settings.filterVerified;
+    }
+    if (ui.filterPrivate) {
+      ui.filterPrivate.checked = state.settings.filterPrivate;
+    }
     if (ui.tier) {
       ui.tier.value = state.settings.filterTier || "all";
     }
@@ -996,6 +1161,14 @@
       if (["sort", "tier", "verified", "private", "no-pic"].includes(filter)) {
         if (filter === "no-pic") {
           state.settings.filterNoPic = ui.filterNoPic.checked;
+          persistState();
+        }
+        if (filter === "verified") {
+          state.settings.filterVerified = ui.filterVerified.checked;
+          persistState();
+        }
+        if (filter === "private") {
+          state.settings.filterPrivate = ui.filterPrivate.checked;
           persistState();
         }
         if (filter === "tier" && ui.tier) {
@@ -1459,7 +1632,7 @@
       state.settings.viewFilter === "lost"
         ? buildLostViewUsers(state.users, state.lostFollowers)
         : state.users;
-    let result = sourceUsers.filter((user) => {
+    let result = filterUsersByFlags(sourceUsers, { verified: onlyVerified, private: onlyPrivate, noPic: onlyNoPic }).filter((user) => {
       if (state.settings.viewFilter === "nonfollowers" && user.followsViewer) {
         return false;
       }
@@ -1473,15 +1646,6 @@
         return false;
       }
       if (state.settings.viewFilter === "with_note" && !String(state.notes[user.id] || "").trim()) {
-        return false;
-      }
-      if (onlyVerified && !user.isVerified) {
-        return false;
-      }
-      if (onlyPrivate && !user.isPrivate) {
-        return false;
-      }
-      if (onlyNoPic && !isDefaultAvatar(user.profilePic)) {
         return false;
       }
       if (tier !== "all") {
@@ -2071,7 +2235,7 @@
         btn.disabled = state.loading;
       }
 
-      if (["export-csv", "export-txt", "export-json", "copy-usernames"].includes(action)) {
+      if (["export-csv", "export-txt", "export-xlsx", "export-json", "copy-usernames"].includes(action)) {
         btn.disabled = !hasUsers;
       }
 
@@ -2081,6 +2245,10 @@
 
       if (action === "retry-failed") {
         btn.disabled = state.settings.safeMode || hasFailed === false || state.loading;
+      }
+
+      if (action === "copy-selected") {
+        btn.disabled = !hasSelection;
       }
 
       if (action === "clear-selection") {
@@ -2215,6 +2383,9 @@
     }
     if (state.dataSource === "file") {
       return { ok: false, reason: "file-mode" };
+    }
+    if (state.dataSource === "backup") {
+      return { ok: false, reason: "backup-mode" };
     }
     if (includeAlreadyRemoved && state.unfollowed.has(user.id)) {
       return { ok: false, reason: "already-removed" };
@@ -3437,6 +3608,8 @@
     }));
 
     state.history = state.history.slice(-HISTORY_LIMIT);
+    state.lastAnalysisAt = timestamp;
+    state.lastUsers = buildLastUsersSnapshot(state.users);
     persistState();
     updateStats();
   }
@@ -3711,8 +3884,135 @@
     }).join("\n");
   }
 
+  function buildSpreadsheetRows(items, protectedIds, notes) {
+    const protectedSet = protectedIds instanceof Set ? protectedIds : new Set(protectedIds || []);
+    const noteMap = notes || {};
+    const header = ["id", "username", "full_name", "follows_viewer", "is_private", "is_verified", "is_protected", "note", "profile_url"];
+    const rows = (Array.isArray(items) ? items : []).map((item) => [
+      String(item.id || ""),
+      String(item.username || ""),
+      String(item.fullName || ""),
+      item.followsViewer ? "TRUE" : "FALSE",
+      item.isPrivate ? "TRUE" : "FALSE",
+      item.isVerified ? "TRUE" : "FALSE",
+      protectedSet.has(item.id) ? "TRUE" : "FALSE",
+      String(noteMap[item.id] || ""),
+      "https://www.instagram.com/" + String(item.username || "") + "/",
+    ]);
+    return [header, ...rows];
+  }
+
+  function crc32(bytes) {
+    let table = crc32.table;
+    if (!table) {
+      table = [];
+      for (let n = 0; n < 256; n += 1) {
+        let c = n;
+        for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        table[n] = c >>> 0;
+      }
+      crc32.table = table;
+    }
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  // ZIP sem compressão (store), suficiente para .xlsx e sem biblioteca externa.
+  function buildZipStore(files) {
+    const encoder = new TextEncoder();
+    const chunks = [];
+    const central = [];
+    let offset = 0;
+    (Array.isArray(files) ? files : []).forEach((file) => {
+      const nameBytes = encoder.encode(String(file.name || ""));
+      const data = typeof file.data === "string" ? encoder.encode(file.data) : new Uint8Array(file.data || []);
+      const crc = crc32(data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true);
+      local.setUint16(10, 0, true);
+      local.setUint16(12, 0x21, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+
+      const dir = new DataView(new ArrayBuffer(46));
+      dir.setUint32(0, 0x02014b50, true);
+      dir.setUint16(4, 20, true);
+      dir.setUint16(6, 20, true);
+      dir.setUint16(8, 0x0800, true);
+      dir.setUint16(10, 0, true);
+      dir.setUint16(12, 0, true);
+      dir.setUint16(14, 0x21, true);
+      dir.setUint32(16, crc, true);
+      dir.setUint32(20, data.length, true);
+      dir.setUint32(24, data.length, true);
+      dir.setUint16(28, nameBytes.length, true);
+      dir.setUint32(42, offset, true);
+      central.push(new Uint8Array(dir.buffer), nameBytes);
+      offset += 30 + nameBytes.length + data.length;
+    });
+    const centralSize = central.reduce((sum, chunk) => sum + chunk.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, (files || []).length, true);
+    end.setUint16(10, (files || []).length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+    const out = new Uint8Array(all.reduce((sum, chunk) => sum + chunk.length, 0));
+    let pos = 0;
+    all.forEach((chunk) => { out.set(chunk, pos); pos += chunk.length; });
+    return out;
+  }
+
+  function escapeXmlText(value) {
+    const text = String(value ?? "");
+    const safe = /^\s*[=+@]/.test(text) ? "'" + text : text;
+    return safe.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  }
+
+  function buildXlsxBytes(rows) {
+    const columnName = (index) => {
+      let name = "";
+      let n = index + 1;
+      while (n > 0) {
+        const rest = (n - 1) % 26;
+        name = String.fromCharCode(65 + rest) + name;
+        n = Math.floor((n - 1) / 26);
+      }
+      return name;
+    };
+    const sheetRows = (Array.isArray(rows) ? rows : []).map((row, rowIndex) => {
+      const cells = (Array.isArray(row) ? row : []).map((value, colIndex) =>
+        `<c r="${columnName(colIndex)}${rowIndex + 1}" t="inlineStr"><is><t xml:space="preserve">${escapeXmlText(value)}</t></is></c>`
+      ).join("");
+      return `<row r="${rowIndex + 1}">${cells}</row>`;
+    }).join("");
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`;
+    return buildZipStore([
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Who Follows Me" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+      { name: "xl/worksheets/sheet1.xml", data: sheet },
+    ]);
+  }
+
   function buildExportPayload() {
     return {
+      app: "who-follows-me",
+      kind: "export",
+      version: APP_VERSION,
+      viewerId: state.viewerId || "",
       exportedAt: new Date().toISOString(),
       filters: {
         search: ui.search.value || "",
@@ -3720,15 +4020,16 @@
         viewFilter: state.settings.viewFilter,
         verifiedOnly: ui.filterVerified.checked,
         privateOnly: ui.filterPrivate.checked,
+        noPicOnly: ui.filterNoPic.checked,
       },
-      settings: {
-        safeMode: state.settings.safeMode,
-        dryRun: state.settings.dryRun,
-        speed: state.settings.speed,
-        blacklistVerified: state.settings.blacklistVerified,
-        blacklistPrivate: state.settings.blacklistPrivate,
-        blacklistWithNote: state.settings.blacklistWithNote,
-      },
+      settings: { ...state.settings },
+      notes: state.notes,
+      history: state.history.slice(-HISTORY_LIMIT),
+      lostFollowers: state.lostFollowers,
+      followersSnapshot: state.followersSnapshot,
+      unfollowed: Array.from(state.unfollowed),
+      lastUsers: buildLastUsersSnapshot(state.users.length ? state.users : state.lastUsers),
+      totalFollowing: state.totalFollowing,
       stats: {
         totalFollowing: state.totalFollowing,
         totalProfiles: state.users.length,
@@ -3770,24 +4071,49 @@
     URL.revokeObjectURL(url);
   }
 
+  function downloadBytes(filename, bytes, mimeType) {
+    const blob = new Blob([bytes], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+  }
+
   async function copyUsernames() {
     const usernames = state.users.map((user) => `@${user.username}`).join("\n");
     if (!usernames) {
       return;
     }
+    await copyTextToClipboard(usernames);
+    setStatus(t("Lista de @usuários copiada.", "@usernames list copied.", "Lista de @usuarios copiada."), "ok");
+  }
 
-    try {
-      await navigator.clipboard.writeText(usernames);
-      setStatus(t("Lista de @usuários copiada.", "@usernames list copied.", "Lista de @usuarios copiada."), "ok");
-    } catch (_) {
-      const textarea = document.createElement("textarea");
-      textarea.value = usernames;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      textarea.remove();
-      setStatus(t("Lista de @usuários copiada.", "@usernames list copied.", "Lista de @usuarios copiada."), "ok");
+  async function copySelectedUsernames() {
+    const text = buildCopySelectionText(state.users, state.selected);
+    if (!text) {
+      setStatus(t("Nenhum perfil marcado para copiar. Marque as caixinhas da lista primeiro.", "No profile checked to copy. Tick the boxes in the list first.", "Ningún perfil marcado para copiar. Marca las casillas de la lista primero."), "error");
+      return;
     }
+    await copyTextToClipboard(text);
+    const count = text.split("\n").length;
+    setStatus(t(`${count} @usuário(s) selecionado(s) copiado(s).`, `${count} selected @username(s) copied.`, `${count} @usuario(s) seleccionado(s) copiado(s).`), "ok");
   }
 
   function clearAll(options = {}) {
@@ -3809,6 +4135,10 @@
     ui.sort.value = "default";
     ui.filterPrivate.checked = false;
     ui.filterVerified.checked = false;
+    if (ui.filterNoPic) ui.filterNoPic.checked = false;
+    state.settings.filterVerified = false;
+    state.settings.filterPrivate = false;
+    state.settings.filterNoPic = false;
 
     setProgress(0);
     if (!preserveStatus) {
@@ -4043,8 +4373,11 @@
         state.users = buildUsersFromInstagramFile(following, Array.from(new Set(followers)));
         state.totalFollowing = state.users.length;
         state.selected.clear();
+        state.lastAnalysisAt = new Date().toISOString();
+        state.lastUsers = buildLastUsersSnapshot(state.users);
         rebuildUserIndex();
         computeStats();
+        persistState();
         renderList({ resetScroll: true });
         setProgress(1);
         setStatus(t(
@@ -4060,7 +4393,35 @@
     input.click();
   }
 
-  function importWhitelist() {
+  async function exportBackup() {
+    let schedule = null;
+    try {
+      const stored = await getFromExtensionStorage("wfm_schedule_config");
+      schedule = stored.wfm_schedule_config || null;
+    } catch (_) {}
+    const payload = buildBackupPayload({
+      version: APP_VERSION,
+      viewerId: state.viewerId,
+      totalFollowing: state.totalFollowing,
+      settings: state.settings,
+      protectedIds: Array.from(state.protectedIds),
+      notes: state.notes,
+      history: state.history,
+      lostFollowers: state.lostFollowers,
+      followersSnapshot: state.followersSnapshot,
+      unfollowed: Array.from(state.unfollowed),
+      lastUsers: state.users.length ? state.users : state.lastUsers,
+      schedule,
+    });
+    downloadText("who-follows-me-backup.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    setStatus(t(
+      `Cópia completa salva: ${payload.history.length} análise(s) no histórico, ${payload.protectedIds.length} protegido(s), ${Object.keys(payload.notes).length} nota(s). Guarde o arquivo para restaurar depois.`,
+      `Full backup saved: ${payload.history.length} check(s) in history, ${payload.protectedIds.length} protected, ${Object.keys(payload.notes).length} note(s). Keep the file to restore later.`,
+      `Copia completa guardada: ${payload.history.length} análisis en el historial, ${payload.protectedIds.length} protegido(s), ${Object.keys(payload.notes).length} nota(s). Guarda el archivo para restaurar después.`
+    ), "ok");
+  }
+
+  function importBackupFile() {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".json,application/json";
@@ -4068,51 +4429,81 @@
     input.addEventListener("change", async (event) => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-
       try {
-        const text = await file.text();
-        const json = JSON.parse(text);
-
-        if (!json || typeof json !== "object") {
-          throw new Error(t("Arquivo inválido. Escolha o arquivo de protegidos e notas salvo pela extensão.", "Invalid file. Choose the protected & notes file saved by the extension.", "Archivo inválido. Elija el archivo de protegidos y notas guardado por la extensión."));
+        const json = JSON.parse(await file.text());
+        const backup = parseBackupPayload(json);
+        if (!backup) {
+          throw new Error(t("Arquivo inválido. Escolha a cópia completa salva pela extensão (who-follows-me-backup.json).", "Invalid file. Choose the full backup saved by the extension (who-follows-me-backup.json).", "Archivo inválido. Elige la copia completa guardada por la extensión (who-follows-me-backup.json)."));
+        }
+        if (backup.viewerId && state.viewerId && backup.viewerId !== String(state.viewerId)) {
+          const proceed = window.confirm(t(
+            "Esta cópia é de outra conta do Instagram. Restaurar mesmo assim? Protegidos e histórico são somados aos atuais.",
+            "This backup belongs to another Instagram account. Restore anyway? Protected profiles and history are added to the current ones.",
+            "Esta copia es de otra cuenta de Instagram. ¿Restaurar de todos modos? Los protegidos y el historial se suman a los actuales."
+          ));
+          if (!proceed) return;
         }
 
-        const rawProtected = json.protectedIds || (Array.isArray(json.protectedUsers) ? json.protectedUsers.map(u => u.id) : []);
-        const sanitizedProtected = sanitizeIdList(rawProtected, 5000);
-        const sanitizedNotes = sanitizeNotesMap(json.notes);
-
         let addedProtected = 0;
-        sanitizedProtected.forEach((id) => {
-          if (!state.protectedIds.has(id)) {
-            state.protectedIds.add(id);
-            addedProtected += 1;
-          }
+        backup.protectedIds.forEach((id) => {
+          if (!state.protectedIds.has(id)) { state.protectedIds.add(id); addedProtected += 1; }
         });
-
         let addedNotes = 0;
-        Object.entries(sanitizedNotes).forEach(([id, note]) => {
-          if (!state.notes[id] || state.notes[id] !== note) {
-            state.notes[id] = note;
-            addedNotes += 1;
+        Object.entries(backup.notes).forEach(([id, note]) => {
+          if (state.notes[id] !== note) { state.notes[id] = note; addedNotes += 1; }
+        });
+        const knownHistory = new Set(state.history.map((row) => row.timestamp));
+        let addedHistory = 0;
+        backup.history.forEach((row) => {
+          if (row.timestamp && !knownHistory.has(row.timestamp)) { state.history.push(row); addedHistory += 1; }
+        });
+        state.history = sanitizeHistoryItems(state.history.slice().sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp))));
+        backup.lostFollowers.forEach((lost) => {
+          if (!state.lostFollowerIds.has(lost.id)) {
+            state.lostFollowers.unshift(lost);
+            state.lostFollowerIds.add(lost.id);
           }
         });
-
+        state.lostFollowers = state.lostFollowers.slice(0, 500);
+        if (backup.followersSnapshot.length && !state.followersSnapshot.length) {
+          state.followersSnapshot = backup.followersSnapshot;
+        }
+        backup.unfollowed.forEach((id) => state.unfollowed.add(id));
+        if (Object.keys(backup.settings).length) {
+          state.settings = { ...state.settings, ...backup.settings };
+        }
+        if (backup.schedule) {
+          await setInExtensionStorage({ wfm_schedule_config: backup.schedule });
+          sendBackgroundMessage({ action: "save-schedule-config", config: backup.schedule }).catch(() => {});
+        }
+        if (backup.users.length) {
+          state.lastUsers = backup.users;
+          if (!state.users.length) {
+            state.users = backup.users;
+            state.totalFollowing = backup.totalFollowing || backup.users.length;
+            state.dataSource = "backup";
+            state.selected.clear();
+            rebuildUserIndex();
+            computeStats();
+          }
+        }
         persistState();
-        renderList();
-        setStatus(
-          t(
-            `Importação concluída! +${addedProtected} protegido(s), +${addedNotes} nota(s).`,
-            `Import completed! +${addedProtected} protected, +${addedNotes} note(s).`,
-            `¡Importación completada! +${addedProtected} protegido(s), +${addedNotes} nota(s).`
-          ),
-          "ok"
-        );
+        rebuildUI();
+        setStatus(t(
+          `Cópia restaurada: +${addedProtected} protegido(s), +${addedNotes} nota(s), +${addedHistory} análise(s) no histórico. Nada foi removido da sua conta.`,
+          `Backup restored: +${addedProtected} protected, +${addedNotes} note(s), +${addedHistory} check(s) in history. Nothing was removed from your account.`,
+          `Copia restaurada: +${addedProtected} protegido(s), +${addedNotes} nota(s), +${addedHistory} análisis en el historial. No se eliminó nada de tu cuenta.`
+        ), "ok");
       } catch (err) {
-        setStatus(t(`Falha ao importar whitelist (${String(err.message || err)}).`, `Failed to import whitelist (${String(err.message || err)}).`, `Error al importar whitelist (${String(err.message || err)}).`), "error");
+        setStatus(t(`Não consegui restaurar a cópia: ${String(err.message || err)}`, `Could not restore the backup: ${String(err.message || err)}`, `No pude restaurar la copia: ${String(err.message || err)}`), "error");
       }
     });
 
     input.click();
+  }
+
+  function importWhitelist() {
+    importBackupFile();
   }
 
   async function showCustomPacingDialog() {
@@ -4731,8 +5122,28 @@
       return;
     }
 
-    if (action === "import-whitelist") {
-      importWhitelist();
+    if (action === "import-whitelist" || action === "import-backup") {
+      importBackupFile();
+      return;
+    }
+
+    if (action === "export-backup") {
+      exportBackup();
+      return;
+    }
+
+    if (action === "open-side-panel") {
+      sendBackgroundMessage({ action: "open-side-panel" })
+        .then((res) => {
+          if (res && res.ok) {
+            setStatus(t("Painel lateral aberto com a lista da última análise.", "Side panel opened with the last check list.", "Panel lateral abierto con la lista del último análisis."), "ok");
+          } else {
+            setStatus(t("Não consegui abrir o painel lateral daqui. Abra pelo botão de painel lateral do navegador e escolha Who Follows Me?.", "Could not open the side panel from here. Open it with the browser side panel button and choose Who Follows Me?.", "No pude abrir el panel lateral desde aquí. Ábrelo con el botón de panel lateral del navegador y elige Who Follows Me?."), "error");
+          }
+        })
+        .catch(() => {
+          setStatus(t("Não consegui abrir o painel lateral daqui. Abra pelo botão de painel lateral do navegador e escolha Who Follows Me?.", "Could not open the side panel from here. Open it with the browser side panel button and choose Who Follows Me?.", "No pude abrir el panel lateral desde aquí. Ábrelo con el botón de panel lateral del navegador y elige Who Follows Me?."), "error");
+        });
       return;
     }
 
@@ -4769,18 +5180,30 @@
     }
 
     if (action === "export-csv") {
-      const csv = toCSV(state.users);
-      downloadText("who-follows-me.csv", csv, "text/csv;charset=utf-8");
-      setStatus(t("CSV exportado.", "CSV exported.", "CSV exportado."), "ok");
+      const visible = getFilteredUsers();
+      downloadText("who-follows-me.csv", toCSV(visible), "text/csv;charset=utf-8");
+      setStatus(t(`Planilha CSV exportada com ${visible.length} perfil(is) visível(is).`, `CSV spreadsheet exported with ${visible.length} visible profile(s).`, `Hoja CSV exportada con ${visible.length} perfil(es) visible(s).`), "ok");
+      return;
+    }
+
+    if (action === "export-xlsx") {
+      const visible = getFilteredUsers();
+      downloadBytes(
+        "who-follows-me.xlsx",
+        buildXlsxBytes(buildSpreadsheetRows(visible, state.protectedIds, state.notes)),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      );
+      setStatus(t(`Planilha Excel exportada com ${visible.length} perfil(is) visível(is).`, `Excel spreadsheet exported with ${visible.length} visible profile(s).`, `Hoja de Excel exportada con ${visible.length} perfil(es) visible(s).`), "ok");
       return;
     }
 
     if (action === "export-txt") {
-      downloadText("who-follows-me.txt", toTXT(state.users, {
+      const visible = getFilteredUsers();
+      downloadText("who-follows-me.txt", toTXT(visible, {
         followsBack: t("segue você de volta", "follows you back", "te sigue de vuelta"),
         doesNotFollowBack: t("não segue você de volta", "does not follow you back", "no te sigue de vuelta"),
       }), "text/plain;charset=utf-8");
-      setStatus(t("Lista em texto exportada.", "Text list exported.", "Lista en texto exportada."), "ok");
+      setStatus(t(`Lista em texto exportada com ${visible.length} perfil(is) visível(is).`, `Text list exported with ${visible.length} visible profile(s).`, `Lista en texto exportada con ${visible.length} perfil(es) visible(s).`), "ok");
       return;
     }
 
@@ -4890,6 +5313,11 @@
 
     if (action === "copy-usernames") {
       copyUsernames();
+      return;
+    }
+
+    if (action === "copy-selected") {
+      copySelectedUsernames();
       return;
     }
 

@@ -2,7 +2,7 @@
 
 Português: [README-ptbr.md](README-ptbr.md) | [Project page](https://perciocastelo.com.br/projetos/en/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) | [Releases](https://github.com/sr00t3d/who-follows-me/releases)
 
-![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.5-blue.svg)
+![License](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Version](https://img.shields.io/badge/version-2.0.7-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Who Follows Me cover" />
 
@@ -13,6 +13,13 @@ Most third-party unfollower tools ask for your Instagram credentials or fire bur
 ## Quick start
 
 **Install:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) or [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) (Firefox version under review at Mozilla Add-ons; manual packages for all three browsers are on the [Releases](https://github.com/sr00t3d/who-follows-me/releases) page) — or manually: `git clone https://github.com/sr00t3d/who-follows-me.git`, open `chrome://extensions/`, enable Developer mode and **Load unpacked** on the cloned folder. Then sign in at instagram.com and click the extension icon. Full details in [Installation](#installation) below.
+
+## What changed in v2.0.7
+
+- Filters for verified, private and no-photo profiles, copy only the checked profiles, and Excel (.xlsx) export of the visible list — generated locally, no external library.
+- Full backup and restore: history, protected profiles, notes and settings in one JSON file you keep.
+- Side panel (Chrome/Edge) and sidebar (Firefox) showing the last check list next to Instagram.
+- v2.0.6 added the analysis history chart and TXT export.
 
 ## What changed in v2.0.5
 

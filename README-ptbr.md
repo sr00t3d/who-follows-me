@@ -2,7 +2,7 @@
 
 English: [README.md](README.md) | [Página do projeto](https://perciocastelo.com.br/projetos/br/who-follows-me.html) | [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) | [Releases](https://github.com/sr00t3d/who-follows-me/releases)
 
-![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.5-blue.svg)
+![Licença](https://img.shields.io/github/license/sr00t3d/who-follows-me) ![JavaScript](https://img.shields.io/badge/language-JavaScript-green.svg) ![Versão](https://img.shields.io/badge/version-2.0.7-blue.svg)
 
 <img width="700" src="who-follows-me-cover.webp" alt="Capa Who Follows Me" />
 
@@ -14,6 +14,13 @@ Boa parte das ferramentas desse tipo pede login e senha da conta ou dispara raja
 ## Início rápido
 
 **Instalar:** [Chrome Web Store](https://chromewebstore.google.com/detail/who-follows-me/ecfokafaabljgocaeheiejiffmdhbgll) ou [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/who-follows-me-instagram/fheodjnfdpgedfhcocfmmmjpognglcbe) (versão Firefox em revisão no Mozilla Add-ons; pacotes manuais dos três navegadores na página de [Releases](https://github.com/sr00t3d/who-follows-me/releases)) — ou manualmente: `git clone https://github.com/sr00t3d/who-follows-me.git`, abra `chrome://extensions/`, ative o Modo do desenvolvedor e clique em **Carregar sem compactação** na pasta clonada. Depois entre no instagram.com e clique no ícone da extensão. Detalhes completos em [Instalação](#instalação) abaixo.
+
+## O que mudou na versão 2.0.7
+
+- Filtros de verificados, privados e sem foto, copiar só os perfis marcados e exportar Excel (.xlsx) da lista visível — gerado localmente, sem biblioteca externa.
+- Cópia completa e restauração: histórico, protegidos, notas e configurações num arquivo JSON guardado por você.
+- Painel lateral (Chrome/Edge) e barra lateral (Firefox) com a lista da última análise ao lado do Instagram.
+- A 2.0.6 trouxe o gráfico de histórico das análises e a exportação em TXT.
 
 ## O que mudou na versão 2.0.5
 

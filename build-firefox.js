@@ -11,6 +11,14 @@ const version = manifest.version;
 const outputZip = path.join(rootDir, `who-follows-me-firefox-v${version}.zip`);
 const ff = { ...manifest };
 ff.background = { scripts: ["background.js"] };
+// Firefox usa sidebar_action em vez de sidePanel do Chrome/Edge.
+delete ff.side_panel;
+ff.permissions = (ff.permissions || []).filter((permission) => permission !== "sidePanel");
+ff.sidebar_action = {
+  default_panel: "sidepanel.html",
+  default_title: "Who Follows Me?",
+  default_icon: { 16: "icon16.png", 48: "icon48.png" },
+};
 ff.browser_specific_settings = {
   gecko: {
     id: "who-follows-me@perciocastelo.com.br",
@@ -18,7 +26,7 @@ ff.browser_specific_settings = {
     data_collection_permissions: { required: ["none"] },
   },
 };
-const files = ["background.js","contentScript.js","contentScript.css","icon16.png","icon48.png","icon128.png","LICENSE","README.md","README-ptbr.md","_locales/en/messages.json","_locales/pt_BR/messages.json","_locales/es/messages.json"];
+const files = ["background.js","contentScript.js","contentScript.css","sidepanel.html","sidepanel.js","sidepanel.css","icon16.png","icon48.png","icon128.png","LICENSE","README.md","README-ptbr.md","_locales/en/messages.json","_locales/pt_BR/messages.json","_locales/es/messages.json"];
 fs.writeFileSync(path.join(rootDir, ".manifest-firefox.json"), JSON.stringify(ff, null, 2));
 const py = `
 import zipfile, os, json

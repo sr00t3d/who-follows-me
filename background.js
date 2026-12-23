@@ -796,6 +796,57 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.action === "open-side-panel") {
+    (async () => {
+      try {
+        const tabId = sender && sender.tab && sender.tab.id;
+        if (chrome.sidePanel && typeof chrome.sidePanel.open === "function" && tabId) {
+          await chrome.sidePanel.open({ tabId });
+          sendResponse({ ok: true });
+          return;
+        }
+        if (chrome.sidebarAction && typeof chrome.sidebarAction.open === "function") {
+          await chrome.sidebarAction.open();
+          sendResponse({ ok: true });
+          return;
+        }
+        sendResponse({ ok: false, error: "side-panel-unavailable" });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+      }
+    })();
+    return true;
+  }
+
+  if (message.action === "open-instagram-panel") {
+    (async () => {
+      try {
+        const tabs = await chrome.tabs.query({ url: "https://www.instagram.com/*" });
+        const existing = (tabs || []).find((tab) => isInstagramUrl(tab.url));
+        if (existing) {
+          await chrome.tabs.update(existing.id, { active: true });
+          if (existing.windowId && chrome.windows && chrome.windows.update) {
+            await chrome.windows.update(existing.windowId, { focused: true }).catch(() => {});
+          }
+          injectIntoTab(existing.id);
+        } else {
+          const created = await chrome.tabs.create({ url: "https://www.instagram.com" });
+          const listener = (tabId, changeInfo) => {
+            if (tabId === created.id && changeInfo.status === "complete") {
+              injectIntoTab(created.id);
+              chrome.tabs.onUpdated.removeListener(listener);
+            }
+          };
+          chrome.tabs.onUpdated.addListener(listener);
+        }
+        sendResponse({ ok: true });
+      } catch (err) {
+        sendResponse({ ok: false, error: String(err && err.message ? err.message : err) });
+      }
+    })();
+    return true;
+  }
+
   if (message.action === "update-badge") {
     updateExtensionBadge(Number(message.lostCount) || 0)
       .then(() => sendResponse({ ok: true }))

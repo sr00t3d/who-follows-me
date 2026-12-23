@@ -33,9 +33,11 @@ const state = {
 };
 const getCooldownRemainingMs = () => 0;
 
+const HISTORY_LIMIT = 30;
 const factory = new Function(
   "state",
   "getCooldownRemainingMs",
+  "HISTORY_LIMIT",
   [
     extractFunction("escapeCSVCell"),
     extractFunction("usernamesFromInstagramEntries"),
@@ -49,10 +51,29 @@ const factory = new Function(
     extractFunction("diffHistoryEntries"),
     extractFunction("historyChartPoints"),
     extractFunction("toTXT"),
-    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility, reconcileLostFollowers, buildLostViewUsers, buildHistoryEntry, diffHistoryEntries, historyChartPoints, toTXT };",
+    extractFunction("isDefaultAvatar"),
+    extractFunction("safeProfilePicUrl"),
+    extractFunction("sanitizeId"),
+    extractFunction("sanitizeIdList"),
+    extractFunction("sanitizeNotesMap"),
+    extractFunction("sanitizeHistoryItems"),
+    extractFunction("sanitizeSettings"),
+    extractFunction("sanitizeScheduleConfig"),
+    extractFunction("sanitizeUserSnapshot"),
+    extractFunction("filterUsersByFlags"),
+    extractFunction("buildCopySelectionText"),
+    extractFunction("sanitizeLostFollowers"),
+    extractFunction("parseBackupPayload"),
+    extractFunction("buildBackupPayload"),
+    extractFunction("buildSpreadsheetRows"),
+    extractFunction("crc32"),
+    extractFunction("buildZipStore"),
+    extractFunction("escapeXmlText"),
+    extractFunction("buildXlsxBytes"),
+    "return { escapeCSVCell, usernamesFromInstagramEntries, parseInstagramDataJson, buildUsersFromInstagramFile, readZipTextEntries, evaluateUnfollowEligibility, reconcileLostFollowers, buildLostViewUsers, buildHistoryEntry, diffHistoryEntries, historyChartPoints, toTXT, filterUsersByFlags, buildCopySelectionText, parseBackupPayload, buildBackupPayload, buildSpreadsheetRows, crc32, buildXlsxBytes };",
   ].join("\n")
 );
-const api = factory(state, getCooldownRemainingMs);
+const api = factory(state, getCooldownRemainingMs, HISTORY_LIMIT);
 
 test("CSV neutraliza fórmula de planilha", () => {
   assert.equal(api.escapeCSVCell("=2+2"), "\"'=2+2\"");
@@ -209,4 +230,86 @@ test("TXT: uma linha por perfil com status", () => {
   assert.equal(lines.length, 2);
   assert.match(lines[0], /^@amiga - Amiga - segue de volta - https:/);
   assert.match(lines[1], /^@famoso - não segue de volta/);
+});
+
+
+test("filtros: verificada, privada e sem foto combinam", () => {
+  const users = [
+    { id: "1", username: "famosa", isVerified: true, isPrivate: false, profilePic: "https://x/foto.jpg" },
+    { id: "2", username: "fechada", isVerified: false, isPrivate: true, profilePic: "" },
+    { id: "3", username: "ambas", isVerified: true, isPrivate: true, profilePic: "" },
+  ];
+  assert.deepEqual(api.filterUsersByFlags(users, { verified: true }).map((u) => u.id), ["1", "3"]);
+  assert.deepEqual(api.filterUsersByFlags(users, { private: true, noPic: true }).map((u) => u.id), ["2", "3"]);
+  assert.deepEqual(api.filterUsersByFlags(users, { verified: true, private: true, noPic: true }).map((u) => u.id), ["3"]);
+  assert.equal(api.filterUsersByFlags(users, {}).length, 3);
+});
+
+test("copiar seleção: só marcados, na ordem da lista", () => {
+  const users = [{ id: "1", username: "amiga" }, { id: "2", username: "famoso" }, { id: "3", username: "loja" }];
+  assert.equal(api.buildCopySelectionText(users, new Set(["3", "1"])), "@amiga\n@loja");
+  assert.equal(api.buildCopySelectionText(users, new Set()), "");
+});
+
+test("backup: ida e volta preserva histórico, protegidos, notas e configurações", () => {
+  const backup = api.buildBackupPayload({
+    version: "2.0.7",
+    viewerId: "123",
+    totalFollowing: 2,
+    settings: { language: "pt", speed: "slow", filterVerified: true, hacker: "x" },
+    protectedIds: ["1", "1", "id inválido!"],
+    notes: { 1: "cliente", "bad id": "x" },
+    history: [{ timestamp: "2026-12-22T00:00:00.000Z", totalFollowing: 2, totalProfiles: 2, totalNonFollowers: 1, nonFollowerUsernames: ["famoso"] }],
+    lostFollowers: [{ id: "9", username: "sumiu", lostAt: 5 }],
+    lastUsers: [{ id: "1", username: "amiga", followsViewer: true }, { id: "2", username: "famoso", followsViewer: false }],
+    schedule: { enabled: true, frequencyType: "daily", dailyTime: "09:00", weekDays: [1, 9] },
+  });
+  const parsed = api.parseBackupPayload(JSON.parse(JSON.stringify(backup)));
+  assert.equal(parsed.viewerId, "123");
+  assert.deepEqual(parsed.protectedIds, ["1"]);
+  assert.deepEqual(parsed.notes, { 1: "cliente" });
+  assert.equal(parsed.history.length, 1);
+  assert.equal(parsed.history[0].totalFollowersBack, 1);
+  assert.equal(parsed.settings.language, "pt");
+  assert.equal(parsed.settings.filterVerified, true);
+  assert.equal(parsed.settings.hacker, undefined);
+  assert.equal(parsed.users.length, 2);
+  assert.deepEqual(parsed.schedule.weekDays, [1]);
+});
+
+test("backup: aceita arquivo antigo de protegidos e rejeita arquivo estranho", () => {
+  const old = api.parseBackupPayload({ protectedUsers: [{ id: "7", username: "amiga" }], notes: { 7: "amiga" } });
+  assert.deepEqual(old.protectedIds, ["7"]);
+  assert.equal(api.parseBackupPayload({ qualquer: 1 }), null);
+  assert.equal(api.parseBackupPayload("texto"), null);
+});
+
+test("xlsx: zip válido com planilha escapada e sem fórmula", () => {
+  const rows = api.buildSpreadsheetRows(
+    [{ id: "1", username: "loja", fullName: "=2+2 & <b>", followsViewer: false, isPrivate: true, isVerified: false }],
+    new Set(["1"]),
+    { 1: "nota" }
+  );
+  const bytes = api.buildXlsxBytes(rows);
+  assert.equal(bytes[0], 0x50); // P
+  assert.equal(bytes[1], 0x4b); // K
+  const text = new TextDecoder().decode(bytes);
+  assert.match(text, /\[Content_Types\]\.xml/);
+  assert.match(text, /xl\/worksheets\/sheet1\.xml/);
+  assert.match(text, /'=2\+2 &amp; &lt;b&gt;/);
+  assert.match(text, /@|loja/);
+  // CRC32 conhecido de "123456789"
+  assert.equal(api.crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+});
+
+test("painel lateral: manifest Chrome e transformação Firefox", () => {
+  const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
+  assert.equal(manifest.side_panel.default_path, "sidepanel.html");
+  assert.ok(manifest.permissions.includes("sidePanel"));
+  const firefoxBuild = readFileSync(join(root, "build-firefox.js"), "utf8");
+  assert.match(firefoxBuild, /sidebar_action/);
+  assert.match(firefoxBuild, /sidepanel\.html/);
+  for (const file of ["sidepanel.html", "sidepanel.js", "sidepanel.css"]) {
+    assert.ok(readFileSync(join(root, file), "utf8").length > 0, file);
+  }
 });

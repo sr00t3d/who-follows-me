@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Who Follows Me?</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <main class="sp">
+    <header class="sp-header">
+      <img src="icon48.png" alt="" width="32" height="32" />
+      <div>
+        <h1>Who Follows Me?</h1>
+        <p id="sp-subtitle"></p>
+      </div>
+    </header>
+    <div class="sp-actions">
+      <button id="sp-open" type="button"></button>
+      <button id="sp-copy" type="button"></button>
+    </div>
+    <label class="sp-account" id="sp-account-wrap" hidden>
+      <span id="sp-account-label"></span>
+      <select id="sp-account"></select>
+    </label>
+    <input id="sp-search" type="search" />
+    <nav class="sp-filters" id="sp-filters" aria-label="Filters"></nav>
+    <p class="sp-status" id="sp-status" role="status" aria-live="polite"></p>
+    <section class="sp-list" id="sp-list"></section>
+    <footer class="sp-footer" id="sp-footer"></footer>
+  </main>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
